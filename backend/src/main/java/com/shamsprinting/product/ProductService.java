@@ -123,20 +123,24 @@ public class ProductService {
     }
 
     @Transactional
-    public void delete(UUID id) {
+    public List<String> delete(UUID id) {
         Product product = findOrThrow(id);
+        List<String> fileIds = productImageRepository.findByProductIdOrderByDisplayOrderAsc(id).stream()
+                .map(ProductImage::getImagekitFileId)
+                .toList();
         productRepository.deleteById(product.getId());
+        return fileIds;
     }
 
     @Transactional
     public List<ProductImageDto> uploadImages(UUID productId, List<MultipartFile> files) {
         Product product = findOrThrow(productId);
-        boolean hasMainAlready = productImageRepository.findByProductIdAndIsMainTrue(productId).isPresent();
+        files.forEach(ImageValidation::validate);
+        boolean hasMainAlready = productImageRepository.findFirstByProductIdAndIsMainTrueOrderByDisplayOrderAsc(productId).isPresent();
         int nextOrder = productImageRepository.findTopByProductIdOrderByDisplayOrderDesc(productId)
                 .map(i -> i.getDisplayOrder() + 1)
                 .orElse(0);
         for (MultipartFile file : files) {
-            ImageValidation.validate(file);
             ImageKitUploadResult uploaded = imageKitService.upload(file, "products/" + productId);
             boolean makeMain = !hasMainAlready;
             ProductImage image = ProductImage.builder()
@@ -212,7 +216,7 @@ public class ProductService {
     }
 
     private String mainImageUrlOrNull(UUID productId) {
-        return productImageRepository.findByProductIdAndIsMainTrue(productId)
+        return productImageRepository.findFirstByProductIdAndIsMainTrueOrderByDisplayOrderAsc(productId)
                 .map(ProductImage::getImageUrl)
                 .orElse(null);
     }

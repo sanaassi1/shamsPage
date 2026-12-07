@@ -78,8 +78,22 @@ class CategoryServiceTest {
         when(categoryRepository.findById(id)).thenReturn(Optional.of(Category.builder().id(id).build()));
         when(productRepository.existsByCategoryId(id)).thenReturn(false);
 
-        service.delete(id);
+        String fileId = service.delete(id);
 
+        assertThat(fileId).isNull();
+        verify(categoryRepository).deleteById(id);
+    }
+
+    @Test
+    void delete_withExistingImage_returnsImagekitFileIdForCleanup() {
+        UUID id = UUID.randomUUID();
+        when(categoryRepository.findById(id))
+                .thenReturn(Optional.of(Category.builder().id(id).imagePublicId("cat-file-id").build()));
+        when(productRepository.existsByCategoryId(id)).thenReturn(false);
+
+        String fileId = service.delete(id);
+
+        assertThat(fileId).isEqualTo("cat-file-id");
         verify(categoryRepository).deleteById(id);
     }
 

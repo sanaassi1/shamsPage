@@ -68,7 +68,14 @@ public class AdminProductController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
-        productService.delete(id);
+        List<String> fileIds = productService.delete(id);
+        for (String fileId : fileIds) {
+            try {
+                imageKitService.delete(fileId);
+            } catch (ImageUploadException ex) {
+                log.warn("Failed to delete orphaned ImageKit asset {} for deleted product {}", fileId, id, ex);
+            }
+        }
     }
 
     @PostMapping(value = "/{productId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -63,7 +63,8 @@ public class AdminCategoryController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
-        categoryService.delete(id);
+        String fileId = categoryService.delete(id);
+        deleteOldImageIfPresent(fileId);
     }
 
     @PostMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

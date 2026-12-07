@@ -93,12 +93,14 @@ public class CategoryService {
     }
 
     @Transactional
-    public void delete(UUID id) {
+    public String delete(UUID id) {
         Category category = findOrThrow(id);
         if (productRepository.existsByCategoryId(id)) {
             throw new ConflictException("Cannot delete a category that still has products assigned to it.");
         }
+        String fileId = category.getImagePublicId();
         categoryRepository.deleteById(category.getId());
+        return fileId;
     }
 
     @Transactional

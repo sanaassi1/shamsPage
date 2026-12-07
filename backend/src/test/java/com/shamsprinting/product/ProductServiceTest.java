@@ -96,11 +96,58 @@ class ProductServiceTest {
     }
 
     @Test
+    void delete_withImages_returnsAllImagekitFileIdsForCleanup() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        ProductImage imageA = ProductImage.builder().id(UUID.randomUUID()).imagekitFileId("file-a").build();
+        ProductImage imageB = ProductImage.builder().id(UUID.randomUUID()).imagekitFileId("file-b").build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId))
+                .thenReturn(List.of(imageA, imageB));
+
+        List<String> fileIds = service.delete(productId);
+
+        assertThat(fileIds).containsExactly("file-a", "file-b");
+        verify(productRepository).deleteById(productId);
+    }
+
+    @Test
+    void delete_withNoImages_returnsEmptyList() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
+
+        List<String> fileIds = service.delete(productId);
+
+        assertThat(fileIds).isEmpty();
+        verify(productRepository).deleteById(productId);
+    }
+
+    @Test
+    void uploadImages_validatesAllFilesBeforeUploadingAny() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        org.springframework.mock.web.MockMultipartFile validFile =
+                new org.springframework.mock.web.MockMultipartFile("files", "a.jpg", "image/jpeg", new byte[]{1});
+        org.springframework.mock.web.MockMultipartFile invalidFile =
+                new org.springframework.mock.web.MockMultipartFile("files", "b.txt", "text/plain", new byte[]{1});
+
+        assertThatThrownBy(() -> service.uploadImages(productId, List.of(validFile, invalidFile)))
+                .isInstanceOf(RuntimeException.class);
+
+        verifyNoInteractions(imageKitService);
+        verify(productImageRepository, never()).save(any());
+    }
+
+    @Test
     void uploadImages_firstImageBecomesMainAndOrderIncrements() {
         UUID productId = UUID.randomUUID();
         Product product = Product.builder().id(productId).build();
         when(productRepository.findById(productId)).thenReturn(Optional.of(product));
-        when(productImageRepository.findByProductIdAndIsMainTrue(productId)).thenReturn(Optional.empty());
+        when(productImageRepository.findFirstByProductIdAndIsMainTrueOrderByDisplayOrderAsc(productId)).thenReturn(Optional.empty());
         when(productImageRepository.findTopByProductIdOrderByDisplayOrderDesc(productId)).thenReturn(Optional.empty());
         when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
         when(imageKitService.upload(any(), eq("products/" + productId)))
@@ -123,7 +170,7 @@ class ProductServiceTest {
         UUID productId = UUID.randomUUID();
         Product product = Product.builder().id(productId).build();
         when(productRepository.findById(productId)).thenReturn(Optional.of(product));
-        when(productImageRepository.findByProductIdAndIsMainTrue(productId))
+        when(productImageRepository.findFirstByProductIdAndIsMainTrueOrderByDisplayOrderAsc(productId))
                 .thenReturn(Optional.of(ProductImage.builder().isMain(true).build()));
         when(productImageRepository.findTopByProductIdOrderByDisplayOrderDesc(productId))
                 .thenReturn(Optional.of(ProductImage.builder().displayOrder(0).build()));

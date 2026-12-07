@@ -15,5 +15,5 @@ public interface ProductImageRepository extends JpaRepository<ProductImage, UUID
 
     Optional<ProductImage> findTopByProductIdOrderByDisplayOrderDesc(UUID productId);
 
-    Optional<ProductImage> findByProductIdAndIsMainTrue(UUID productId);
+    Optional<ProductImage> findFirstByProductIdAndIsMainTrueOrderByDisplayOrderAsc(UUID productId);
 }
