@@ -13,6 +13,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -24,11 +25,14 @@ class SiteSettingsServiceTest {
     @Mock
     private WhyChooseUsItemRepository whyChooseUsItemRepository;
 
+    @Mock
+    private com.shamsprinting.image.ImageKitService imageKitService;
+
     private SiteSettingsService service;
 
     @BeforeEach
     void setUp() {
-        service = new SiteSettingsService(websiteSettingsRepository, whyChooseUsItemRepository);
+        service = new SiteSettingsService(websiteSettingsRepository, whyChooseUsItemRepository, imageKitService);
     }
 
     @Test
@@ -80,5 +84,41 @@ class SiteSettingsServiceTest {
         request.setWhyChooseUsItems(List.of(itemUpdate));
 
         assertThatThrownBy(() -> service.update(request)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void uploadHeroImage_savesNewImageAndReturnsPreviousFileId() {
+        WebsiteSettings settings = WebsiteSettings.builder().id((short) 1).heroImagePublicId("old-hero-file").build();
+        when(websiteSettingsRepository.findById((short) 1)).thenReturn(Optional.of(settings));
+        when(websiteSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(whyChooseUsItemRepository.findAllByOrderByDisplayOrderAsc()).thenReturn(List.of());
+        when(imageKitService.upload(any(), eq("settings")))
+                .thenReturn(new com.shamsprinting.image.dto.ImageKitUploadResult("https://ik.imagekit.io/demo/hero.jpg", "new-hero-file"));
+
+        org.springframework.mock.web.MockMultipartFile file =
+                new org.springframework.mock.web.MockMultipartFile("file", "hero.jpg", "image/jpeg", new byte[]{1});
+
+        var result = service.uploadHeroImage(file);
+
+        assertThat(result.settings().heroImageUrl()).isEqualTo("https://ik.imagekit.io/demo/hero.jpg");
+        assertThat(result.previousFileId()).isEqualTo("old-hero-file");
+    }
+
+    @Test
+    void uploadAboutImage_savesNewImageAndReturnsPreviousFileId() {
+        WebsiteSettings settings = WebsiteSettings.builder().id((short) 1).aboutImagePublicId("old-about-file").build();
+        when(websiteSettingsRepository.findById((short) 1)).thenReturn(Optional.of(settings));
+        when(websiteSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(whyChooseUsItemRepository.findAllByOrderByDisplayOrderAsc()).thenReturn(List.of());
+        when(imageKitService.upload(any(), eq("settings")))
+                .thenReturn(new com.shamsprinting.image.dto.ImageKitUploadResult("https://ik.imagekit.io/demo/about.jpg", "new-about-file"));
+
+        org.springframework.mock.web.MockMultipartFile file =
+                new org.springframework.mock.web.MockMultipartFile("file", "about.jpg", "image/jpeg", new byte[]{1});
+
+        var result = service.uploadAboutImage(file);
+
+        assertThat(result.settings().aboutImageUrl()).isEqualTo("https://ik.imagekit.io/demo/about.jpg");
+        assertThat(result.previousFileId()).isEqualTo("old-about-file");
     }
 }
