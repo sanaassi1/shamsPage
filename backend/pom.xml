@@ -93,6 +93,20 @@
       <artifactId>h2</artifactId>
       <scope>test</scope>
     </dependency>
+    <!--
+      TestRestTemplate otherwise falls back to the JDK's HttpURLConnection-based
+      SimpleClientHttpRequestFactory, which throws
+      "HttpRetryException: cannot retry due to server authentication, in streaming mode"
+      whenever a POST request receives a 401 response (see SecurityConfigTest's
+      login_withWrongPassword_returns401). Adding httpclient5 makes Spring Boot's
+      auto-detection pick HttpComponentsClientHttpRequestFactory instead, which does
+      not have this limitation.
+    -->
+    <dependency>
+      <groupId>org.apache.httpcomponents.client5</groupId>
+      <artifactId>httpclient5</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
