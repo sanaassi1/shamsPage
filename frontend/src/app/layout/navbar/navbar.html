@@ -1,0 +1,50 @@
+<header class="navbar">
+  <div class="navbar__inner container">
+    <app-logo></app-logo>
+
+    <button
+      type="button"
+      class="navbar__toggle"
+      [attr.aria-expanded]="isMobileMenuOpen()"
+      aria-controls="primary-navigation"
+      [attr.aria-label]="isMobileMenuOpen() ? 'Close menu' : 'Open menu'"
+      (click)="toggleMobileMenu()"
+    >
+      <span class="navbar__toggle-bar"></span>
+      <span class="navbar__toggle-bar"></span>
+      <span class="navbar__toggle-bar"></span>
+    </button>
+
+    <nav id="primary-navigation" class="navbar__nav" [class.navbar__nav--open]="isMobileMenuOpen()">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
+        {{ 'nav.home' | translate }}
+      </a>
+      <a routerLink="/categories" routerLinkActive="is-active" (click)="closeMobileMenu()">
+        {{ 'nav.categories' | translate }}
+      </a>
+      <a routerLink="/" fragment="about" (click)="closeMobileMenu()">
+        {{ 'nav.about' | translate }}
+      </a>
+      <a routerLink="/" fragment="contact" (click)="closeMobileMenu()">
+        {{ 'nav.contact' | translate }}
+      </a>
+
+      <div class="navbar__language" role="group" aria-label="Language switcher">
+        <button
+          type="button"
+          [class.is-active]="languageService.currentLanguage() === 'en'"
+          (click)="switchLanguage('en')"
+        >
+          {{ 'language.switchToEn' | translate }}
+        </button>
+        <button
+          type="button"
+          [class.is-active]="languageService.currentLanguage() === 'ar'"
+          (click)="switchLanguage('ar')"
+        >
+          {{ 'language.switchToAr' | translate }}
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>

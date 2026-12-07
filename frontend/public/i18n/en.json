@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "home": "Home",
+    "categories": "Categories",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "language": {
+    "switchToAr": "العربية",
+    "switchToEn": "English"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong. Please try again.",
+    "empty": "Nothing to show here yet.",
+    "viewDetails": "View Details"
+  },
+  "footer": {
+    "copyright": "© {{year}} SHAMS Printing. All rights reserved."
+  },
+  "home": {
+    "title": "Home"
+  },
+  "categories": {
+    "title": "Categories"
+  },
+  "categoryDetail": {
+    "title": "Category"
+  },
+  "productDetail": {
+    "title": "Product"
+  }
+}

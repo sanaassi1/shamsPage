@@ -1,0 +1,16 @@
+<footer class="footer">
+  <div class="footer__inner container">
+    <app-logo></app-logo>
+
+    <nav class="footer__nav" aria-label="Footer navigation">
+      <a routerLink="/">{{ 'nav.home' | translate }}</a>
+      <a routerLink="/categories">{{ 'nav.categories' | translate }}</a>
+      <a routerLink="/" fragment="about">{{ 'nav.about' | translate }}</a>
+      <a routerLink="/" fragment="contact">{{ 'nav.contact' | translate }}</a>
+    </nav>
+
+    <p class="footer__copyright">
+      {{ 'footer.copyright' | translate: { year: currentYear } }}
+    </p>
+  </div>
+</footer>
