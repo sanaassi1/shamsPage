@@ -17,6 +17,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -73,10 +75,12 @@ class AdminCategoryControllerTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void reorder_withValidPayload_returns204() throws Exception {
         ReorderRequest request = new ReorderRequest();
+        UUID testId = UUID.randomUUID();
         ReorderItem item = new ReorderItem();
-        item.setId(UUID.randomUUID());
+        item.setId(testId);
         item.setDisplayOrder(1);
         request.setItems(List.of(item));
 
@@ -85,6 +89,11 @@ class AdminCategoryControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNoContent());
 
-        verify(categoryService).reorder(request.getItems());
+        var captor = forClass(List.class);
+        verify(categoryService).reorder(captor.capture());
+        List<ReorderItem> captured = captor.getValue();
+        assertEquals(1, captured.size());
+        assertEquals(testId, captured.get(0).getId());
+        assertEquals(1, captured.get(0).getDisplayOrder());
     }
 }
