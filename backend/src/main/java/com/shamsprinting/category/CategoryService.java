@@ -3,9 +3,13 @@ package com.shamsprinting.category;
 import com.shamsprinting.category.dto.*;
 import com.shamsprinting.common.ConflictException;
 import com.shamsprinting.common.ResourceNotFoundException;
+import com.shamsprinting.image.ImageKitService;
+import com.shamsprinting.image.ImageValidation;
+import com.shamsprinting.image.dto.ImageKitUploadResult;
 import com.shamsprinting.product.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -15,10 +19,13 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final ImageKitService imageKitService;
 
-    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
+    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository,
+                            ImageKitService imageKitService) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
+        this.imageKitService = imageKitService;
     }
 
     public List<CategoryPublicDto> listPublic() {
@@ -92,6 +99,28 @@ public class CategoryService {
             throw new ConflictException("Cannot delete a category that still has products assigned to it.");
         }
         categoryRepository.deleteById(category.getId());
+    }
+
+    @Transactional
+    public CategoryImageUpdateResult uploadImage(UUID id, MultipartFile file) {
+        ImageValidation.validate(file);
+        Category category = findOrThrow(id);
+        String previousFileId = category.getImagePublicId();
+        ImageKitUploadResult uploaded = imageKitService.upload(file, "categories");
+        category.setImageUrl(uploaded.url());
+        category.setImagePublicId(uploaded.fileId());
+        CategoryAdminDto dto = CategoryMapper.toAdminDto(categoryRepository.save(category));
+        return new CategoryImageUpdateResult(dto, previousFileId);
+    }
+
+    @Transactional
+    public CategoryImageUpdateResult deleteImage(UUID id) {
+        Category category = findOrThrow(id);
+        String previousFileId = category.getImagePublicId();
+        category.setImageUrl(null);
+        category.setImagePublicId(null);
+        CategoryAdminDto dto = CategoryMapper.toAdminDto(categoryRepository.save(category));
+        return new CategoryImageUpdateResult(dto, previousFileId);
     }
 
     private Category findOrThrow(UUID id) {

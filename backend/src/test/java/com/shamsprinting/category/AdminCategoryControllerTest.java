@@ -20,6 +20,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -34,6 +35,9 @@ class AdminCategoryControllerTest {
 
     @MockBean
     private CategoryService categoryService;
+
+    @MockBean
+    private com.shamsprinting.image.ImageKitService imageKitService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -95,5 +99,55 @@ class AdminCategoryControllerTest {
         assertEquals(1, captured.size());
         assertEquals(testId, captured.get(0).getId());
         assertEquals(1, captured.get(0).getDisplayOrder());
+    }
+
+    @Test
+    void uploadImage_callsServiceThenDeletesPreviousImageIfAny() throws Exception {
+        UUID id = UUID.randomUUID();
+        CategoryAdminDto dto = new CategoryAdminDto(id, "فئة", "Category", null, null,
+                "https://ik.imagekit.io/demo/new.jpg", true, 0, Instant.now(), Instant.now());
+        when(categoryService.uploadImage(eq(id), any()))
+                .thenReturn(new com.shamsprinting.category.dto.CategoryImageUpdateResult(dto, "old-file-id"));
+
+        org.springframework.mock.web.MockMultipartFile file = new org.springframework.mock.web.MockMultipartFile(
+                "file", "new.jpg", "image/jpeg", new byte[]{1, 2, 3});
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .multipart("/api/admin/categories/" + id + "/image").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").value("https://ik.imagekit.io/demo/new.jpg"));
+
+        verify(imageKitService).delete("old-file-id");
+    }
+
+    @Test
+    void uploadImage_withNoPreviousImage_doesNotCallDelete() throws Exception {
+        UUID id = UUID.randomUUID();
+        CategoryAdminDto dto = new CategoryAdminDto(id, "فئة", "Category", null, null,
+                "https://ik.imagekit.io/demo/new.jpg", true, 0, Instant.now(), Instant.now());
+        when(categoryService.uploadImage(eq(id), any()))
+                .thenReturn(new com.shamsprinting.category.dto.CategoryImageUpdateResult(dto, null));
+
+        org.springframework.mock.web.MockMultipartFile file = new org.springframework.mock.web.MockMultipartFile(
+                "file", "new.jpg", "image/jpeg", new byte[]{1, 2, 3});
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .multipart("/api/admin/categories/" + id + "/image").file(file))
+                .andExpect(status().isOk());
+
+        verifyNoInteractions(imageKitService);
+    }
+
+    @Test
+    void deleteImage_callsServiceThenImageKitDelete() throws Exception {
+        UUID id = UUID.randomUUID();
+        CategoryAdminDto dto = new CategoryAdminDto(id, "فئة", "Category", null, null, null, true, 0, Instant.now(), Instant.now());
+        when(categoryService.deleteImage(id))
+                .thenReturn(new com.shamsprinting.category.dto.CategoryImageUpdateResult(dto, "old-file-id"));
+
+        mockMvc.perform(delete("/api/admin/categories/" + id + "/image"))
+                .andExpect(status().isOk());
+
+        verify(imageKitService).delete("old-file-id");
     }
 }
