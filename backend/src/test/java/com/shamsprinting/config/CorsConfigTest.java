@@ -12,8 +12,11 @@ class CorsConfigTest {
     void allowedOriginsAreParsedFromCommaSeparatedProperty() {
         CorsConfig config = new CorsConfig("http://localhost:4200, https://shamsprinting.example");
 
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/api/categories");
+
         CorsConfiguration resolved = config.corsConfigurationSource()
-                .getCorsConfiguration(new MockHttpServletRequest());
+                .getCorsConfiguration(request);
 
         assertThat(resolved.getAllowedOrigins())
                 .containsExactly("http://localhost:4200", "https://shamsprinting.example");
