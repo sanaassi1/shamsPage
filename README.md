@@ -65,4 +65,4 @@ Access tokens are short-lived JWTs returned in the login response body and kept 
 - **Deployment/domain:** not purchased or deployed; this repo only prepares deployment-ready configuration (see Phase 6 of `SHAMS_Printing_Project_Spec/IMPLEMENTATION_PLAN.md`).
 
 ## Status
-Implementation proceeds phase-by-phase per `SHAMS_Printing_Project_Spec/IMPLEMENTATION_PLAN.md`. See `docs/superpowers/plans/` for detailed per-phase implementation plans and progress.
+Phase 0 (workspace setup) and Phase 1 (backend foundation — admin auth, Category/Product/Website Settings domains, exception handling, CORS, dashboard summary) are complete and verified against a real local PostgreSQL database. See `docs/superpowers/plans/2026-12-07-phase1-backend-foundation.md` for the detailed task-by-task record. Phase 2 (Cloudinary image integration) is next.
