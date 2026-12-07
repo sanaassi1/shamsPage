@@ -13,12 +13,15 @@ public class SiteSettingsService {
 
     private final WebsiteSettingsRepository websiteSettingsRepository;
     private final WhyChooseUsItemRepository whyChooseUsItemRepository;
+    private final com.shamsprinting.image.ImageKitService imageKitService;
 
     public SiteSettingsService(
             WebsiteSettingsRepository websiteSettingsRepository,
-            WhyChooseUsItemRepository whyChooseUsItemRepository) {
+            WhyChooseUsItemRepository whyChooseUsItemRepository,
+            com.shamsprinting.image.ImageKitService imageKitService) {
         this.websiteSettingsRepository = websiteSettingsRepository;
         this.whyChooseUsItemRepository = whyChooseUsItemRepository;
+        this.imageKitService = imageKitService;
     }
 
     public SiteSettingsPublicDto getPublic() {
@@ -72,6 +75,32 @@ public class SiteSettingsService {
 
         List<WhyChooseUsItem> items = whyChooseUsItemRepository.findAllByOrderByDisplayOrderAsc();
         return SiteSettingsMapper.toAdminDto(settings, items);
+    }
+
+    @Transactional
+    public com.shamsprinting.settings.dto.SettingsImageUpdateResult uploadHeroImage(org.springframework.web.multipart.MultipartFile file) {
+        com.shamsprinting.image.ImageValidation.validate(file);
+        WebsiteSettings settings = loadSettings();
+        String previousFileId = settings.getHeroImagePublicId();
+        com.shamsprinting.image.dto.ImageKitUploadResult uploaded = imageKitService.upload(file, "settings");
+        settings.setHeroImageUrl(uploaded.url());
+        settings.setHeroImagePublicId(uploaded.fileId());
+        websiteSettingsRepository.save(settings);
+        SiteSettingsAdminDto dto = SiteSettingsMapper.toAdminDto(settings, whyChooseUsItemRepository.findAllByOrderByDisplayOrderAsc());
+        return new com.shamsprinting.settings.dto.SettingsImageUpdateResult(dto, previousFileId);
+    }
+
+    @Transactional
+    public com.shamsprinting.settings.dto.SettingsImageUpdateResult uploadAboutImage(org.springframework.web.multipart.MultipartFile file) {
+        com.shamsprinting.image.ImageValidation.validate(file);
+        WebsiteSettings settings = loadSettings();
+        String previousFileId = settings.getAboutImagePublicId();
+        com.shamsprinting.image.dto.ImageKitUploadResult uploaded = imageKitService.upload(file, "settings");
+        settings.setAboutImageUrl(uploaded.url());
+        settings.setAboutImagePublicId(uploaded.fileId());
+        websiteSettingsRepository.save(settings);
+        SiteSettingsAdminDto dto = SiteSettingsMapper.toAdminDto(settings, whyChooseUsItemRepository.findAllByOrderByDisplayOrderAsc());
+        return new com.shamsprinting.settings.dto.SettingsImageUpdateResult(dto, previousFileId);
     }
 
     private WebsiteSettings loadSettings() {

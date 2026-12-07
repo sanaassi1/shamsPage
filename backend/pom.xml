@@ -19,12 +19,27 @@
   <properties>
     <java.version>21</java.version>
     <jjwt.version>0.12.6</jjwt.version>
+    <excluded.test.groups>live</excluded.test.groups>
   </properties>
 
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <!--
+      Required for org.springframework.http.client.MultipartBodyBuilder (used by
+      ImageKitService to build the multipart upload request). Its part(...) method
+      performs an `instanceof Part` check against
+      org.springframework.http.codec.multipart.Part, whose content() method returns
+      reactor.core.publisher.Flux. Linking that interface at runtime therefore requires
+      reactor-core (and transitively reactive-streams) on the classpath, even though
+      this app is a plain blocking Spring MVC app with no WebFlux usage. Without this,
+      MultipartBodyBuilder.part(...) throws NoClassDefFoundError: org/reactivestreams/Publisher.
+    -->
+    <dependency>
+      <groupId>io.projectreactor</groupId>
+      <artifactId>reactor-core</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -115,6 +130,22 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <excludedGroups>${excluded.test.groups}</excludedGroups>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>live</id>
+      <properties>
+        <excluded.test.groups></excluded.test.groups>
+      </properties>
+    </profile>
+  </profiles>
 </project>

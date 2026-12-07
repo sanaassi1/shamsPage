@@ -1,9 +1,15 @@
 package com.shamsprinting.product;
 
+import com.shamsprinting.common.ImageUploadException;
+import com.shamsprinting.image.ImageKitService;
 import com.shamsprinting.product.dto.*;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,10 +18,14 @@ import java.util.UUID;
 @RequestMapping("/api/admin/products")
 public class AdminProductController {
 
-    private final ProductService productService;
+    private static final Logger log = LoggerFactory.getLogger(AdminProductController.class);
 
-    public AdminProductController(ProductService productService) {
+    private final ProductService productService;
+    private final ImageKitService imageKitService;
+
+    public AdminProductController(ProductService productService, ImageKitService imageKitService) {
         this.productService = productService;
+        this.imageKitService = imageKitService;
     }
 
     @GetMapping
@@ -58,6 +68,42 @@ public class AdminProductController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
-        productService.delete(id);
+        List<String> fileIds = productService.delete(id);
+        for (String fileId : fileIds) {
+            try {
+                imageKitService.delete(fileId);
+            } catch (ImageUploadException ex) {
+                log.warn("Failed to delete orphaned ImageKit asset {} for deleted product {}", fileId, id, ex);
+            }
+        }
+    }
+
+    @PostMapping(value = "/{productId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public List<ProductImageDto> uploadImages(@PathVariable UUID productId,
+                                               @RequestParam("files") List<MultipartFile> files) {
+        return productService.uploadImages(productId, files);
+    }
+
+    @PatchMapping("/{productId}/images/{imageId}/main")
+    public List<ProductImageDto> setMainImage(@PathVariable UUID productId, @PathVariable UUID imageId) {
+        return productService.setMainImage(productId, imageId);
+    }
+
+    @PatchMapping("/{productId}/images/reorder")
+    public List<ProductImageDto> reorderImages(@PathVariable UUID productId,
+                                                @Valid @RequestBody ReorderRequest request) {
+        return productService.reorderImages(productId, request.getItems());
+    }
+
+    @DeleteMapping("/{productId}/images/{imageId}")
+    public List<ProductImageDto> deleteImage(@PathVariable UUID productId, @PathVariable UUID imageId) {
+        ProductImageDeleteResult result = productService.deleteImageRecord(productId, imageId);
+        try {
+            imageKitService.delete(result.imagekitFileId());
+        } catch (ImageUploadException ex) {
+            log.warn("Failed to delete orphaned ImageKit asset {} for product {} after DB deletion succeeded",
+                    result.imagekitFileId(), productId, ex);
+        }
+        return result.images();
     }
 }

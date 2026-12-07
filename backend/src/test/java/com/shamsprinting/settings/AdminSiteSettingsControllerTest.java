@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -31,6 +32,9 @@ class AdminSiteSettingsControllerTest {
 
     @MockBean
     private SiteSettingsService siteSettingsService;
+
+    @MockBean
+    private com.shamsprinting.image.ImageKitService imageKitService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -60,5 +64,24 @@ class AdminSiteSettingsControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void uploadHeroImage_callsServiceThenDeletesPreviousImageIfAny() throws Exception {
+        SiteSettingsAdminDto dto = new SiteSettingsAdminDto(
+                null, null, null, null, null, null, "https://ik.imagekit.io/demo/hero.jpg", null, null, null, null, null,
+                List.of(), null, null, null, null, null, null, null, null, null, Instant.now());
+        when(siteSettingsService.uploadHeroImage(any()))
+                .thenReturn(new com.shamsprinting.settings.dto.SettingsImageUpdateResult(dto, "old-hero-file"));
+
+        org.springframework.mock.web.MockMultipartFile file = new org.springframework.mock.web.MockMultipartFile(
+                "file", "hero.jpg", "image/jpeg", new byte[]{1, 2, 3});
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .multipart("/api/admin/site-settings/hero-image").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.heroImageUrl").value("https://ik.imagekit.io/demo/hero.jpg"));
+
+        verify(imageKitService).delete("old-hero-file");
     }
 }

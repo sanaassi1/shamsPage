@@ -15,6 +15,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -26,11 +27,14 @@ class CategoryServiceTest {
     @Mock
     private ProductRepository productRepository;
 
+    @Mock
+    private com.shamsprinting.image.ImageKitService imageKitService;
+
     private CategoryService service;
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
-        service = new CategoryService(categoryRepository, productRepository);
+        service = new CategoryService(categoryRepository, productRepository, imageKitService);
     }
 
     @Test
@@ -74,8 +78,22 @@ class CategoryServiceTest {
         when(categoryRepository.findById(id)).thenReturn(Optional.of(Category.builder().id(id).build()));
         when(productRepository.existsByCategoryId(id)).thenReturn(false);
 
-        service.delete(id);
+        String fileId = service.delete(id);
 
+        assertThat(fileId).isNull();
+        verify(categoryRepository).deleteById(id);
+    }
+
+    @Test
+    void delete_withExistingImage_returnsImagekitFileIdForCleanup() {
+        UUID id = UUID.randomUUID();
+        when(categoryRepository.findById(id))
+                .thenReturn(Optional.of(Category.builder().id(id).imagePublicId("cat-file-id").build()));
+        when(productRepository.existsByCategoryId(id)).thenReturn(false);
+
+        String fileId = service.delete(id);
+
+        assertThat(fileId).isEqualTo("cat-file-id");
         verify(categoryRepository).deleteById(id);
     }
 
@@ -100,5 +118,56 @@ class CategoryServiceTest {
         assertThat(categoryA.getDisplayOrder()).isEqualTo(5);
         assertThat(categoryB.getDisplayOrder()).isEqualTo(6);
         verify(categoryRepository, times(2)).save(any(Category.class));
+    }
+
+    @Test
+    void uploadImage_savesNewImageAndReturnsPreviousFileIdForCleanup() {
+        UUID id = UUID.randomUUID();
+        Category category = Category.builder().id(id).imagePublicId("old-file-id").build();
+        when(categoryRepository.findById(id)).thenReturn(Optional.of(category));
+        when(categoryRepository.save(any(Category.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(imageKitService.upload(any(), eq("categories")))
+                .thenReturn(new com.shamsprinting.image.dto.ImageKitUploadResult("https://ik.imagekit.io/demo/cat.jpg", "new-file-id"));
+
+        org.springframework.mock.web.MockMultipartFile file =
+                new org.springframework.mock.web.MockMultipartFile("file", "cat.jpg", "image/jpeg", new byte[]{1});
+
+        var result = service.uploadImage(id, file);
+
+        assertThat(result.category().imageUrl()).isEqualTo("https://ik.imagekit.io/demo/cat.jpg");
+        assertThat(result.previousFileId()).isEqualTo("old-file-id");
+        assertThat(category.getImagePublicId()).isEqualTo("new-file-id");
+    }
+
+    @Test
+    void uploadImage_withNoExistingImage_returnsNullPreviousFileId() {
+        UUID id = UUID.randomUUID();
+        Category category = Category.builder().id(id).imagePublicId(null).build();
+        when(categoryRepository.findById(id)).thenReturn(Optional.of(category));
+        when(categoryRepository.save(any(Category.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(imageKitService.upload(any(), any()))
+                .thenReturn(new com.shamsprinting.image.dto.ImageKitUploadResult("https://ik.imagekit.io/demo/cat2.jpg", "file-id"));
+
+        org.springframework.mock.web.MockMultipartFile file =
+                new org.springframework.mock.web.MockMultipartFile("file", "cat2.jpg", "image/jpeg", new byte[]{1});
+
+        var result = service.uploadImage(id, file);
+
+        assertThat(result.previousFileId()).isNull();
+    }
+
+    @Test
+    void deleteImage_clearsFieldsAndReturnsOldFileId() {
+        UUID id = UUID.randomUUID();
+        Category category = Category.builder().id(id).imageUrl("https://ik.imagekit.io/demo/old.jpg").imagePublicId("old-file-id").build();
+        when(categoryRepository.findById(id)).thenReturn(Optional.of(category));
+        when(categoryRepository.save(any(Category.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var result = service.deleteImage(id);
+
+        assertThat(result.previousFileId()).isEqualTo("old-file-id");
+        assertThat(category.getImageUrl()).isNull();
+        assertThat(category.getImagePublicId()).isNull();
+        verifyNoInteractions(imageKitService);
     }
 }

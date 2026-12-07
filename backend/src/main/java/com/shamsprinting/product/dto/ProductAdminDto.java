@@ -1,6 +1,7 @@
 package com.shamsprinting.product.dto;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public record ProductAdminDto(
@@ -15,6 +16,7 @@ public record ProductAdminDto(
         boolean isActive,
         int displayOrder,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        List<ProductImageDto> images
 ) {
 }

@@ -7,6 +7,7 @@ import com.shamsprinting.product.dto.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -27,11 +29,17 @@ class ProductServiceTest {
     @Mock
     private CategoryRepository categoryRepository;
 
+    @Mock
+    private ProductImageRepository productImageRepository;
+
+    @Mock
+    private com.shamsprinting.image.ImageKitService imageKitService;
+
     private ProductService service;
 
     @BeforeEach
     void setUp() {
-        service = new ProductService(productRepository, categoryRepository);
+        service = new ProductService(productRepository, categoryRepository, productImageRepository, imageKitService);
     }
 
     @Test
@@ -85,5 +93,159 @@ class ProductServiceTest {
 
         assertThat(result).isEmpty();
         verify(productRepository).findByIsActiveTrueAndIsFeaturedTrueOrderByDisplayOrderAsc();
+    }
+
+    @Test
+    void delete_withImages_returnsAllImagekitFileIdsForCleanup() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        ProductImage imageA = ProductImage.builder().id(UUID.randomUUID()).imagekitFileId("file-a").build();
+        ProductImage imageB = ProductImage.builder().id(UUID.randomUUID()).imagekitFileId("file-b").build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId))
+                .thenReturn(List.of(imageA, imageB));
+
+        List<String> fileIds = service.delete(productId);
+
+        assertThat(fileIds).containsExactly("file-a", "file-b");
+        verify(productRepository).deleteById(productId);
+    }
+
+    @Test
+    void delete_withNoImages_returnsEmptyList() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
+
+        List<String> fileIds = service.delete(productId);
+
+        assertThat(fileIds).isEmpty();
+        verify(productRepository).deleteById(productId);
+    }
+
+    @Test
+    void uploadImages_validatesAllFilesBeforeUploadingAny() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        org.springframework.mock.web.MockMultipartFile validFile =
+                new org.springframework.mock.web.MockMultipartFile("files", "a.jpg", "image/jpeg", new byte[]{1});
+        org.springframework.mock.web.MockMultipartFile invalidFile =
+                new org.springframework.mock.web.MockMultipartFile("files", "b.txt", "text/plain", new byte[]{1});
+
+        assertThatThrownBy(() -> service.uploadImages(productId, List.of(validFile, invalidFile)))
+                .isInstanceOf(RuntimeException.class);
+
+        verifyNoInteractions(imageKitService);
+        verify(productImageRepository, never()).save(any());
+    }
+
+    @Test
+    void uploadImages_firstImageBecomesMainAndOrderIncrements() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productImageRepository.findFirstByProductIdAndIsMainTrueOrderByDisplayOrderAsc(productId)).thenReturn(Optional.empty());
+        when(productImageRepository.findTopByProductIdOrderByDisplayOrderDesc(productId)).thenReturn(Optional.empty());
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
+        when(imageKitService.upload(any(), eq("products/" + productId)))
+                .thenReturn(new com.shamsprinting.image.dto.ImageKitUploadResult("https://ik.imagekit.io/demo/a.jpg", "file-a"));
+
+        org.springframework.mock.web.MockMultipartFile file =
+                new org.springframework.mock.web.MockMultipartFile("file", "a.jpg", "image/jpeg", new byte[]{1});
+
+        service.uploadImages(productId, List.of(file));
+
+        ArgumentCaptor<ProductImage> captor = ArgumentCaptor.forClass(ProductImage.class);
+        verify(productImageRepository).save(captor.capture());
+        assertThat(captor.getValue().isMain()).isTrue();
+        assertThat(captor.getValue().getDisplayOrder()).isEqualTo(0);
+        assertThat(captor.getValue().getImageUrl()).isEqualTo("https://ik.imagekit.io/demo/a.jpg");
+    }
+
+    @Test
+    void uploadImages_doesNotOverrideExistingMainImage() {
+        UUID productId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productImageRepository.findFirstByProductIdAndIsMainTrueOrderByDisplayOrderAsc(productId))
+                .thenReturn(Optional.of(ProductImage.builder().isMain(true).build()));
+        when(productImageRepository.findTopByProductIdOrderByDisplayOrderDesc(productId))
+                .thenReturn(Optional.of(ProductImage.builder().displayOrder(0).build()));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
+        when(imageKitService.upload(any(), any()))
+                .thenReturn(new com.shamsprinting.image.dto.ImageKitUploadResult("https://ik.imagekit.io/demo/b.jpg", "file-b"));
+
+        org.springframework.mock.web.MockMultipartFile file =
+                new org.springframework.mock.web.MockMultipartFile("file", "b.jpg", "image/jpeg", new byte[]{1});
+
+        service.uploadImages(productId, List.of(file));
+
+        ArgumentCaptor<ProductImage> captor = ArgumentCaptor.forClass(ProductImage.class);
+        verify(productImageRepository).save(captor.capture());
+        assertThat(captor.getValue().isMain()).isFalse();
+        assertThat(captor.getValue().getDisplayOrder()).isEqualTo(1);
+    }
+
+    @Test
+    void setMainImage_promotesTargetAndDemotesOthers() {
+        UUID productId = UUID.randomUUID();
+        UUID targetId = UUID.randomUUID();
+        UUID otherId = UUID.randomUUID();
+        ProductImage target = ProductImage.builder().id(targetId).isMain(false).build();
+        ProductImage other = ProductImage.builder().id(otherId).isMain(true).build();
+        when(productImageRepository.findByIdAndProductId(targetId, productId)).thenReturn(Optional.of(target));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of(other, target));
+
+        service.setMainImage(productId, targetId);
+
+        assertThat(target.isMain()).isTrue();
+        assertThat(other.isMain()).isFalse();
+        verify(productImageRepository).saveAll(List.of(other, target));
+    }
+
+    @Test
+    void setMainImage_throwsWhenImageNotFoundForProduct() {
+        UUID productId = UUID.randomUUID();
+        UUID imageId = UUID.randomUUID();
+        when(productImageRepository.findByIdAndProductId(imageId, productId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.setMainImage(productId, imageId))
+                .isInstanceOf(com.shamsprinting.common.ResourceNotFoundException.class);
+    }
+
+    @Test
+    void deleteImageRecord_promotesFirstRemainingImageWhenDeletedWasMain() {
+        UUID productId = UUID.randomUUID();
+        UUID imageId = UUID.randomUUID();
+        ProductImage toDelete = ProductImage.builder().id(imageId).isMain(true).imagekitFileId("file-x").build();
+        ProductImage remaining = ProductImage.builder().id(UUID.randomUUID()).isMain(false).build();
+        when(productImageRepository.findByIdAndProductId(imageId, productId)).thenReturn(Optional.of(toDelete));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of(remaining));
+
+        var result = service.deleteImageRecord(productId, imageId);
+
+        assertThat(result.imagekitFileId()).isEqualTo("file-x");
+        assertThat(remaining.isMain()).isTrue();
+        verify(productImageRepository).delete(toDelete);
+        verify(productImageRepository).save(remaining);
+        verifyNoInteractions(imageKitService);
+    }
+
+    @Test
+    void deleteImageRecord_doesNotPromoteWhenDeletedImageWasNotMain() {
+        UUID productId = UUID.randomUUID();
+        UUID imageId = UUID.randomUUID();
+        ProductImage toDelete = ProductImage.builder().id(imageId).isMain(false).imagekitFileId("file-y").build();
+        ProductImage remaining = ProductImage.builder().id(UUID.randomUUID()).isMain(true).build();
+        when(productImageRepository.findByIdAndProductId(imageId, productId)).thenReturn(Optional.of(toDelete));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of(remaining));
+
+        service.deleteImageRecord(productId, imageId);
+
+        assertThat(remaining.isMain()).isTrue();
+        verify(productImageRepository, never()).save(any());
     }
 }
