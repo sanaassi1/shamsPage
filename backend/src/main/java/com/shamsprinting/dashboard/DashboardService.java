@@ -5,6 +5,7 @@ import com.shamsprinting.dashboard.dto.DashboardSummaryDto;
 import com.shamsprinting.product.ProductMapper;
 import com.shamsprinting.product.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DashboardService {
@@ -17,6 +18,7 @@ public class DashboardService {
         this.productRepository = productRepository;
     }
 
+    @Transactional(readOnly = true)
     public DashboardSummaryDto getSummary() {
         return new DashboardSummaryDto(
                 categoryRepository.count(),

@@ -67,4 +67,27 @@ class SecurityConfigTest {
         ResponseEntity<String> response = restTemplate.getForEntity("/api/categories", String.class);
         assertThat(response.getStatusCode()).isNotIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
     }
+
+    @Test
+    void adminCategoriesPath_withoutToken_returns401() {
+        ResponseEntity<String> response = restTemplate.getForEntity("/api/admin/categories", String.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void adminCategoriesPath_withValidToken_returns200() {
+        LoginRequest loginRequest = new LoginRequest();
+        loginRequest.setUsername(bootstrapUsername);
+        loginRequest.setPassword(bootstrapPassword);
+        ResponseEntity<LoginResponse> loginResponse =
+                restTemplate.postForEntity("/api/auth/login", loginRequest, LoginResponse.class);
+        String token = loginResponse.getBody().accessToken();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/admin/categories", HttpMethod.GET, new HttpEntity<>(headers), String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
 }

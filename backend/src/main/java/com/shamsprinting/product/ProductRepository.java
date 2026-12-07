@@ -1,5 +1,6 @@
 package com.shamsprinting.product;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -11,12 +12,15 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     List<Product> findByCategoryIdAndIsActiveTrueOrderByDisplayOrderAsc(UUID categoryId);
 
+    @EntityGraph(attributePaths = "category")
     List<Product> findByIsActiveTrueAndIsFeaturedTrueOrderByDisplayOrderAsc();
 
     Optional<Product> findByIdAndIsActiveTrue(UUID id);
 
+    @EntityGraph(attributePaths = "category")
     List<Product> findTop5ByOrderByCreatedAtDesc();
 
+    @EntityGraph(attributePaths = "category")
     List<Product> findAllByOrderByDisplayOrderAsc();
 
     Optional<Product> findTopByOrderByDisplayOrderDesc();

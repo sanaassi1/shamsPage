@@ -21,12 +21,14 @@ public class ProductService {
         this.categoryRepository = categoryRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<ProductPublicSummaryDto> listFeaturedPublic() {
         return productRepository.findByIsActiveTrueAndIsFeaturedTrueOrderByDisplayOrderAsc().stream()
                 .map(ProductMapper::toPublicSummary)
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<ProductPublicSummaryDto> listByCategoryPublic(UUID categoryId) {
         categoryRepository.findByIdAndIsActiveTrue(categoryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + categoryId));
@@ -35,18 +37,21 @@ public class ProductService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public ProductPublicDetailDto getPublic(UUID id) {
         return productRepository.findByIdAndIsActiveTrue(id)
                 .map(ProductMapper::toPublicDetail)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + id));
     }
 
+    @Transactional(readOnly = true)
     public List<ProductAdminDto> listAdmin() {
         return productRepository.findAllByOrderByDisplayOrderAsc().stream()
                 .map(ProductMapper::toAdminDto)
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public ProductAdminDto getAdmin(UUID id) {
         return ProductMapper.toAdminDto(findOrThrow(id));
     }
