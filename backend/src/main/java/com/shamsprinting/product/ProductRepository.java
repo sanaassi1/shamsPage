@@ -16,4 +16,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     Optional<Product> findByIdAndIsActiveTrue(UUID id);
 
     List<Product> findTop5ByOrderByCreatedAtDesc();
+
+    List<Product> findAllByOrderByDisplayOrderAsc();
+
+    Optional<Product> findTopByOrderByDisplayOrderDesc();
 }
