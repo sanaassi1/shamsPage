@@ -52,7 +52,7 @@ export class AuthService {
 
     // Best-effort notification; a failed logout call isn't actionable from the client's
     // perspective since local state is already cleared regardless of the outcome.
-    this.http.post(`${environment.apiBaseUrl}/auth/logout`, {}).subscribe({ error: () => {} });
+    this.http.post(`${environment.apiBaseUrl}/auth/logout`, {}).subscribe({ error: () => undefined });
   }
 
   getToken(): string | null {

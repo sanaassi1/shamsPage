@@ -18,12 +18,18 @@ describe('ProductDetail', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
-    (globalThis as any).IntersectionObserver = class {
-      observe(): void {}
-      unobserve(): void {}
-      disconnect(): void {}
+    (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
+      observe(): void {
+        return;
+      }
+      unobserve(): void {
+        return;
+      }
+      disconnect(): void {
+        return;
+      }
     };
-    Element.prototype.scrollIntoView = () => {};
+    Element.prototype.scrollIntoView = () => undefined;
   });
 
   async function setup(productId: string | null, translations: object = {}): Promise<void> {
