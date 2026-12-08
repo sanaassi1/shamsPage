@@ -97,6 +97,28 @@ describe('CategoryForm', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('app-image-upload-field')).toBeTruthy();
   });
 
+  it('shows a not-found message when the category does not exist', async () => {
+    const fixture = await setup('missing-id');
+
+    httpMock.expectOne(`${environment.apiBaseUrl}/admin/categories/missing-id`).flush(
+      {
+        timestamp: '2026-01-01T00:00:00Z',
+        status: 404,
+        code: 'NOT_FOUND',
+        message: 'Category not found',
+      },
+      { status: 404, statusText: 'Not Found' },
+    );
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.status()).toBe('notFound');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'admin.categories.notFound',
+    );
+  });
+
   it('renders backend field-validation errors', async () => {
     const fixture = await setup(null);
 

@@ -124,6 +124,28 @@ describe('ProductForm', () => {
     });
   });
 
+  it('shows a not-found message when the product does not exist', async () => {
+    const fixture = await setup('missing-id');
+    httpMock.expectOne(`${environment.apiBaseUrl}/admin/categories`).flush([category]);
+    httpMock.expectOne(`${environment.apiBaseUrl}/admin/products/missing-id`).flush(
+      {
+        timestamp: '2026-01-01T00:00:00Z',
+        status: 404,
+        code: 'NOT_FOUND',
+        message: 'Product not found',
+      },
+      { status: 404, statusText: 'Not Found' },
+    );
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.status()).toBe('notFound');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'admin.products.notFound',
+    );
+  });
+
   it('renders backend field-validation errors', async () => {
     const fixture = await setup(null);
     httpMock.expectOne(`${environment.apiBaseUrl}/admin/categories`).flush([category]);
