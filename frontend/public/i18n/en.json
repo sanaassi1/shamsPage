@@ -38,7 +38,9 @@
     "empty": "No categories have been added yet."
   },
   "categoryDetail": {
-    "title": "Category"
+    "title": "Category",
+    "empty": "No products in this category yet.",
+    "notFound": "This category could not be found."
   },
   "productDetail": {
     "title": "Product"

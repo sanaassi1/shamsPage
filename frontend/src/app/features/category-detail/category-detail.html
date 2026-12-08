@@ -1,3 +1,32 @@
-<section class="container">
-  <h1>{{ 'categoryDetail.title' | translate }}</h1>
+<section class="category-detail container">
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-indicator></app-loading-indicator>
+    }
+    @case ('error') {
+      <app-error-state></app-error-state>
+    }
+    @case ('notFound') {
+      <app-error-state [message]="'categoryDetail.notFound' | translate"></app-error-state>
+    }
+    @case ('ready') {
+      <h1>{{ category()!.nameAr | localized: category()!.nameEn : languageService.currentLanguage() }}</h1>
+
+      @if (category()!.descriptionAr | localized: category()!.descriptionEn : languageService.currentLanguage()) {
+        <p class="category-detail__description">
+          {{ category()!.descriptionAr | localized: category()!.descriptionEn : languageService.currentLanguage() }}
+        </p>
+      }
+
+      @if (products().length === 0) {
+        <app-empty-state [message]="'categoryDetail.empty' | translate"></app-empty-state>
+      } @else {
+        <div class="category-detail__grid">
+          @for (product of products(); track product.id) {
+            <app-product-card [product]="product"></app-product-card>
+          }
+        </div>
+      }
+    }
+  }
 </section>

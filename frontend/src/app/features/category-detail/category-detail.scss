@@ -1,0 +1,24 @@
+.category-detail {
+  padding-block: var(--space-6);
+}
+
+.category-detail h1 {
+  text-align: center;
+  margin-block-end: var(--space-2);
+}
+
+.category-detail__description {
+  text-align: center;
+  color: var(--color-muted);
+  margin-block-end: var(--space-5);
+}
+
+.category-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
