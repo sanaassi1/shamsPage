@@ -127,7 +127,16 @@
       "columnActions": "Actions",
       "featuredYes": "Featured",
       "featuredNo": "Not featured",
-      "deleteConfirm": "Delete this product? This also removes its images and cannot be undone."
+      "deleteConfirm": "Delete this product? This also removes its images and cannot be undone.",
+      "editTitle": "Edit Product",
+      "addTitle": "Add Product",
+      "category": "Category",
+      "selectCategory": "Select a category",
+      "categoryRequired": "Please select a category.",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "nameRequired": "This name is required.",
+      "notFound": "This product could not be found."
     }
   }
 }

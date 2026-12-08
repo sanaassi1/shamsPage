@@ -1,0 +1,73 @@
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('notFound') {
+    <p role="alert">{{ 'admin.products.notFound' | translate }}</p>
+  }
+  @case ('ready') {
+    <section class="product-form">
+      <h1>{{ (productId() ? 'admin.products.editTitle' : 'admin.products.addTitle') | translate }}</h1>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label class="product-form__field">
+          <span>{{ 'admin.products.category' | translate }}</span>
+          <select formControlName="categoryId">
+            <option value="" disabled>{{ 'admin.products.selectCategory' | translate }}</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.nameEn }}</option>
+            }
+          </select>
+          @if (fieldErrors()['categoryId']) {
+            <span class="product-form__field-error">{{ fieldErrors()['categoryId'] }}</span>
+          } @else if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+            <span class="product-form__field-error">{{ 'admin.products.categoryRequired' | translate }}</span>
+          }
+        </label>
+
+        <label class="product-form__field">
+          <span>{{ 'admin.products.nameAr' | translate }}</span>
+          <input type="text" formControlName="nameAr" dir="rtl" />
+          @if (fieldErrors()['nameAr']) {
+            <span class="product-form__field-error">{{ fieldErrors()['nameAr'] }}</span>
+          } @else if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+            <span class="product-form__field-error">{{ 'admin.products.nameRequired' | translate }}</span>
+          }
+        </label>
+
+        <label class="product-form__field">
+          <span>{{ 'admin.products.nameEn' | translate }}</span>
+          <input type="text" formControlName="nameEn" />
+          @if (fieldErrors()['nameEn']) {
+            <span class="product-form__field-error">{{ fieldErrors()['nameEn'] }}</span>
+          } @else if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+            <span class="product-form__field-error">{{ 'admin.products.nameRequired' | translate }}</span>
+          }
+        </label>
+
+        <label class="product-form__field">
+          <span>{{ 'admin.categories.descriptionAr' | translate }}</span>
+          <textarea formControlName="descriptionAr" dir="rtl"></textarea>
+        </label>
+
+        <label class="product-form__field">
+          <span>{{ 'admin.categories.descriptionEn' | translate }}</span>
+          <textarea formControlName="descriptionEn"></textarea>
+        </label>
+
+        @if (errorKey()) {
+          <p class="product-form__error" role="alert">{{ errorKey()! | translate }}</p>
+        }
+        @if (saveSuccess()) {
+          <p class="product-form__success">{{ 'admin.common.saved' | translate }}</p>
+        }
+
+        <button type="submit" [disabled]="saving()">
+          {{ (saving() ? 'admin.common.saving' : 'admin.common.save') | translate }}
+        </button>
+      </form>
+
+      <a routerLink="/admin/products">{{ 'admin.common.backToList' | translate }}</a>
+    </section>
+  }
+}
