@@ -1,0 +1,64 @@
+<div class="product-image-manager">
+  <h2>{{ 'admin.products.images' | translate }}</h2>
+
+  <label class="product-image-manager__upload">
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      [disabled]="uploading()"
+      (change)="onFilesSelected($event)"
+    />
+    <span>{{ (uploading() ? 'admin.common.uploading' : 'admin.products.uploadImages') | translate }}</span>
+  </label>
+
+  @if (errorKey()) {
+    <p class="product-image-manager__error" role="alert">{{ errorKey()! | translate }}</p>
+  }
+
+  @if (images().length === 0) {
+    <p>{{ 'admin.products.noImages' | translate }}</p>
+  } @else {
+    <ul class="product-image-manager__grid">
+      @for (image of images(); track image.id; let i = $index) {
+        <li class="product-image-manager__item">
+          <img [src]="image.imageUrl" alt="" />
+          @if (image.isMain) {
+            <span class="product-image-manager__main-badge">{{ 'admin.products.mainImage' | translate }}</span>
+          } @else {
+            <button type="button" (click)="setMain(image.id)">
+              {{ 'admin.products.setMain' | translate }}
+            </button>
+          }
+          <div class="product-image-manager__item-actions">
+            <button
+              type="button"
+              [disabled]="i === 0"
+              (click)="moveUp(i)"
+              [attr.aria-label]="'admin.common.moveUp' | translate"
+            >
+              &#9650;
+            </button>
+            <button
+              type="button"
+              [disabled]="i === images().length - 1"
+              (click)="moveDown(i)"
+              [attr.aria-label]="'admin.common.moveDown' | translate"
+            >
+              &#9660;
+            </button>
+            <button type="button" (click)="confirmDelete(image.id); deleteDialog.open()">
+              {{ 'admin.common.delete' | translate }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<app-confirm-dialog
+  #deleteDialog
+  [message]="'admin.products.deleteImageConfirm' | translate"
+  (confirmed)="deleteConfirmed()"
+></app-confirm-dialog>

@@ -136,7 +136,13 @@
       "nameAr": "Name (Arabic)",
       "nameEn": "Name (English)",
       "nameRequired": "This name is required.",
-      "notFound": "This product could not be found."
+      "notFound": "This product could not be found.",
+      "images": "Product Images",
+      "uploadImages": "Upload images",
+      "noImages": "No images uploaded yet.",
+      "mainImage": "Main image",
+      "setMain": "Set as main",
+      "deleteImageConfirm": "Delete this image? This cannot be undone."
     }
   }
 }

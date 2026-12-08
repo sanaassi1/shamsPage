@@ -67,6 +67,14 @@
         </button>
       </form>
 
+      @if (productId() && product()) {
+        <app-product-image-manager
+          [productId]="productId()!"
+          [images]="product()!.images"
+          (imagesChanged)="onImagesChanged($event)"
+        ></app-product-image-manager>
+      }
+
       <a routerLink="/admin/products">{{ 'admin.common.backToList' | translate }}</a>
     </section>
   }

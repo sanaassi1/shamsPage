@@ -13,10 +13,15 @@ import { forkJoin, of } from 'rxjs';
 
 import { CategoryAdmin } from '../../../../core/models/admin/category-admin.model';
 import { CategoryAdminService } from '../../../../core/services/admin/category-admin.service';
-import { ProductAdmin, ProductUpsertPayload } from '../../../../core/models/admin/product-admin.model';
+import {
+  ProductAdmin,
+  ProductImageAdmin,
+  ProductUpsertPayload,
+} from '../../../../core/models/admin/product-admin.model';
 import { ProductAdminService } from '../../../../core/services/admin/product-admin.service';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { LoadingIndicator } from '../../../../shared/ui/loading-indicator/loading-indicator';
+import { ProductImageManager } from '../product-image-manager/product-image-manager';
 
 type ProductFormStatus = 'loading' | 'ready' | 'notFound';
 
@@ -30,7 +35,7 @@ type ProductFormGroup = FormGroup<{
 
 @Component({
   selector: 'app-product-form',
-  imports: [RouterLink, ReactiveFormsModule, TranslatePipe, LoadingIndicator],
+  imports: [RouterLink, ReactiveFormsModule, TranslatePipe, LoadingIndicator, ProductImageManager],
   templateUrl: './product-form.html',
   styleUrl: './product-form.scss',
 })
@@ -129,6 +134,10 @@ export class ProductForm {
       },
       error: (err) => this.handleSaveError(err),
     });
+  }
+
+  onImagesChanged(images: ProductImageAdmin[]): void {
+    this.product.update((p) => (p ? { ...p, images } : p));
   }
 
   private handleSaveError(err: unknown): void {
