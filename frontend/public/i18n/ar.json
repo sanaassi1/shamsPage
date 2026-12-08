@@ -26,6 +26,11 @@
     },
     "featured": {
       "title": "أعمالنا"
+    },
+    "contact": {
+      "title": "اتصل بنا",
+      "viewOnMap": "عرض على الخريطة",
+      "comingSoon": "تفاصيل الاتصال قريبًا."
     }
   },
   "categories": {

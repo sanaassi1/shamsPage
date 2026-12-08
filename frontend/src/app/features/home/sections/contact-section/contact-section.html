@@ -1,0 +1,57 @@
+<section id="contact" class="contact container">
+  <h2>{{ 'home.contact.title' | translate }}</h2>
+
+  @if (hasAnyContactInfo()) {
+    <ul class="contact__list">
+      @if (settings().phone) {
+        <li>
+          <a [href]="telLink(settings().phone!)">
+            <app-icon name="phone"></app-icon>
+            <span>{{ settings().phone }}</span>
+          </a>
+        </li>
+      }
+      @if (settings().whatsappNumber) {
+        <li>
+          <a [href]="whatsappLink(settings().whatsappNumber!)" target="_blank" rel="noopener noreferrer">
+            <app-icon name="whatsapp"></app-icon>
+            <span>{{ settings().whatsappNumber }}</span>
+          </a>
+        </li>
+      }
+      @if (settings().instagramUrl) {
+        <li>
+          <a [href]="settings().instagramUrl!" target="_blank" rel="noopener noreferrer">
+            <app-icon name="instagram"></app-icon>
+            <span>Instagram</span>
+          </a>
+        </li>
+      }
+      @if (settings().facebookUrl) {
+        <li>
+          <a [href]="settings().facebookUrl!" target="_blank" rel="noopener noreferrer">
+            <app-icon name="facebook"></app-icon>
+            <span>Facebook</span>
+          </a>
+        </li>
+      }
+      @if (settings().addressAr | localized: settings().addressEn : languageService.currentLanguage()) {
+        <li>
+          <app-icon name="location"></app-icon>
+          <span>
+            {{ settings().addressAr | localized: settings().addressEn : languageService.currentLanguage() }}
+          </span>
+        </li>
+      }
+      @if (settings().googleMapsUrl) {
+        <li>
+          <a [href]="settings().googleMapsUrl!" target="_blank" rel="noopener noreferrer">
+            {{ 'home.contact.viewOnMap' | translate }}
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="contact__empty">{{ 'home.contact.comingSoon' | translate }}</p>
+  }
+</section>

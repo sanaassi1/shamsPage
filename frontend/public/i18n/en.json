@@ -26,6 +26,11 @@
     },
     "featured": {
       "title": "Our Work"
+    },
+    "contact": {
+      "title": "Contact",
+      "viewOnMap": "View on map",
+      "comingSoon": "Contact details coming soon."
     }
   },
   "categories": {

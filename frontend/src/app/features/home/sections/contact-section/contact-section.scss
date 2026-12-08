@@ -1,0 +1,40 @@
+.contact {
+  padding-block: var(--space-6);
+}
+
+.contact h2 {
+  text-align: center;
+  margin-block-end: var(--space-5);
+}
+
+.contact__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+
+  a,
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  a {
+    color: var(--color-text);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-teal);
+    }
+  }
+}
+
+.contact__empty {
+  text-align: center;
+  color: var(--color-muted);
+}
