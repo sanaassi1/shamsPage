@@ -45,5 +45,11 @@
   },
   "productDetail": {
     "notFound": "تعذر العثور على هذا المنتج."
+  },
+  "admin": {
+    "common": {
+      "confirm": "تأكيد",
+      "cancel": "إلغاء"
+    }
   }
 }

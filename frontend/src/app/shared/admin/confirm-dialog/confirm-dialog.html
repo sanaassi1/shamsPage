@@ -1,0 +1,11 @@
+<dialog #dialogEl class="confirm-dialog" (cancel)="close()">
+  <p class="confirm-dialog__message">{{ message() }}</p>
+  <div class="confirm-dialog__actions">
+    <button type="button" class="confirm-dialog__cancel" (click)="close()">
+      {{ cancelLabelKey() | translate }}
+    </button>
+    <button type="button" class="confirm-dialog__confirm" (click)="onConfirm()">
+      {{ confirmLabelKey() | translate }}
+    </button>
+  </div>
+</dialog>
