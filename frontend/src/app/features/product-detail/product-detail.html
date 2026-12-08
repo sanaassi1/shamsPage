@@ -10,7 +10,7 @@
       <app-error-state [message]="'productDetail.notFound' | translate"></app-error-state>
     }
     @case ('ready') {
-      <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
+      <nav class="product-detail__breadcrumb" [attr.aria-label]="'common.breadcrumb' | translate">
         <a [routerLink]="['/categories', product()!.category.id]">
           {{
             product()!.category.nameAr

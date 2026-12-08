@@ -16,7 +16,7 @@
       class="image-carousel__arrow image-carousel__arrow--prev"
       [disabled]="currentIndex() === 0"
       (click)="previous()"
-      aria-label="Previous image"
+      [attr.aria-label]="'common.previousImage' | translate"
     >
       ‹
     </button>
@@ -38,7 +38,7 @@
       class="image-carousel__arrow image-carousel__arrow--next"
       [disabled]="currentIndex() === images().length - 1"
       (click)="next()"
-      aria-label="Next image"
+      [attr.aria-label]="'common.nextImage' | translate"
     >
       ›
     </button>

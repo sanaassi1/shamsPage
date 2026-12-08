@@ -8,12 +8,13 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { EmptyState } from '../ui/empty-state/empty-state';
 
 @Component({
   selector: 'app-image-carousel',
-  imports: [EmptyState],
+  imports: [EmptyState, TranslatePipe],
   templateUrl: './image-carousel.html',
   styleUrl: './image-carousel.scss',
 })

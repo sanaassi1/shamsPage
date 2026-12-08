@@ -93,4 +93,15 @@ describe('ProductDetail', () => {
       'This product could not be found.',
     );
   });
+
+  it('shows a not-found state when the route has no id param', async () => {
+    await setup(null, { productDetail: { notFound: 'This product could not be found.' } });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'This product could not be found.',
+    );
+  });
 });

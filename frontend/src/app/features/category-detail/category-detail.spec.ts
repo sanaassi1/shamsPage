@@ -108,4 +108,15 @@ describe('CategoryDetail', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('This category could not be found.');
   });
+
+  it('shows a not-found state when the route has no id param', async () => {
+    await setup(null, { categoryDetail: { notFound: 'This category could not be found.' } });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'This category could not be found.',
+    );
+  });
 });

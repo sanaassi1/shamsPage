@@ -2,7 +2,7 @@ import { Component, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { Category } from '../../core/models/category.model';
 import { ProductSummary } from '../../core/models/product.model';
@@ -16,6 +16,11 @@ import { ProductCard } from '../../shared/product-card/product-card';
 import { LocalizedTextPipe } from '../../shared/pipes/localized-text.pipe';
 
 type CategoryDetailStatus = 'loading' | 'error' | 'notFound' | 'ready';
+
+type CategoryDetailResult =
+  | { status: 'notFound' }
+  | { status: 'ready'; category: Category; products: ProductSummary[] }
+  | { status: 'error' };
 
 @Component({
   selector: 'app-category-detail',
@@ -35,25 +40,30 @@ export class CategoryDetail {
     private readonly productService: ProductService,
     readonly languageService: LanguageService,
   ) {
-    route.paramMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
-      const categoryId = params.get('categoryId');
-      if (!categoryId) {
-        this.status.set('notFound');
-        return;
-      }
-      this.load(categoryId);
-    });
-  }
-
-  private load(categoryId: string): void {
-    this.status.set('loading');
-    forkJoin([this.categoryService.getCategory(categoryId), this.productService.listByCategory(categoryId)]).subscribe({
-      next: ([category, products]) => {
-        this.category.set(category);
-        this.products.set(products);
-        this.status.set('ready');
-      },
-      error: (err) => this.status.set(err?.status === 404 ? 'notFound' : 'error'),
-    });
+    route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const categoryId = params.get('categoryId');
+          if (!categoryId) {
+            return of<CategoryDetailResult>({ status: 'notFound' });
+          }
+          this.status.set('loading');
+          return forkJoin([
+            this.categoryService.getCategory(categoryId),
+            this.productService.listByCategory(categoryId),
+          ]).pipe(
+            map(([category, products]) => ({ status: 'ready' as const, category, products })),
+            catchError((err) => of<CategoryDetailResult>({ status: err?.status === 404 ? 'notFound' : 'error' })),
+          );
+        }),
+        takeUntilDestroyed(destroyRef),
+      )
+      .subscribe((result) => {
+        if (result.status === 'ready') {
+          this.category.set(result.category);
+          this.products.set(result.products);
+        }
+        this.status.set(result.status);
+      });
   }
 }

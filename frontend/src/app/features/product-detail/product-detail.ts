@@ -2,6 +2,7 @@ import { Component, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ProductDetail as ProductDetailModel } from '../../core/models/product.model';
 import { ProductService } from '../../core/services/product.service';
@@ -12,6 +13,11 @@ import { ImageCarousel } from '../../shared/image-carousel/image-carousel';
 import { LocalizedTextPipe } from '../../shared/pipes/localized-text.pipe';
 
 type ProductDetailStatus = 'loading' | 'error' | 'notFound' | 'ready';
+
+type ProductDetailResult =
+  | { status: 'notFound' }
+  | { status: 'ready'; product: ProductDetailModel }
+  | { status: 'error' };
 
 @Component({
   selector: 'app-product-detail',
@@ -29,24 +35,26 @@ export class ProductDetail {
     private readonly productService: ProductService,
     readonly languageService: LanguageService,
   ) {
-    route.paramMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
-      const productId = params.get('productId');
-      if (!productId) {
-        this.status.set('notFound');
-        return;
-      }
-      this.load(productId);
-    });
-  }
-
-  private load(productId: string): void {
-    this.status.set('loading');
-    this.productService.getProduct(productId).subscribe({
-      next: (product) => {
-        this.product.set(product);
-        this.status.set('ready');
-      },
-      error: (err) => this.status.set(err?.status === 404 ? 'notFound' : 'error'),
-    });
+    route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const productId = params.get('productId');
+          if (!productId) {
+            return of<ProductDetailResult>({ status: 'notFound' });
+          }
+          this.status.set('loading');
+          return this.productService.getProduct(productId).pipe(
+            map((product) => ({ status: 'ready' as const, product })),
+            catchError((err) => of<ProductDetailResult>({ status: err?.status === 404 ? 'notFound' : 'error' })),
+          );
+        }),
+        takeUntilDestroyed(destroyRef),
+      )
+      .subscribe((result) => {
+        if (result.status === 'ready') {
+          this.product.set(result.product);
+        }
+        this.status.set(result.status);
+      });
   }
 }

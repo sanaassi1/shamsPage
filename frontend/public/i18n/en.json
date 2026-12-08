@@ -13,13 +13,15 @@
     "loading": "Loading...",
     "error": "Something went wrong. Please try again.",
     "empty": "Nothing to show here yet.",
-    "viewDetails": "View Details"
+    "viewDetails": "View Details",
+    "previousImage": "Previous image",
+    "nextImage": "Next image",
+    "breadcrumb": "Breadcrumb"
   },
   "footer": {
     "copyright": "© {{year}} SHAMS Printing. All rights reserved."
   },
   "home": {
-    "title": "Home",
     "hero": {
       "fallbackHeadline": "SHAMS Printing",
       "fallbackCta": "Browse Categories"
@@ -38,12 +40,10 @@
     "empty": "No categories have been added yet."
   },
   "categoryDetail": {
-    "title": "Category",
     "empty": "No products in this category yet.",
     "notFound": "This category could not be found."
   },
   "productDetail": {
-    "title": "Product",
     "notFound": "This product could not be found."
   }
 }

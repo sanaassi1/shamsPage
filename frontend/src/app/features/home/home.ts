@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
 import { SiteSettings } from '../../core/models/site-settings.model';
@@ -37,14 +38,17 @@ export class Home {
   constructor(
     private readonly siteSettingsService: SiteSettingsService,
     private readonly productService: ProductService,
+    destroyRef: DestroyRef,
   ) {
-    forkJoin([this.siteSettingsService.getSettings(), this.productService.listFeatured()]).subscribe({
-      next: ([settings, products]) => {
-        this.settings.set(settings);
-        this.featuredProducts.set(products);
-        this.status.set('ready');
-      },
-      error: () => this.status.set('error'),
-    });
+    forkJoin([this.siteSettingsService.getSettings(), this.productService.listFeatured()])
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe({
+        next: ([settings, products]) => {
+          this.settings.set(settings);
+          this.featuredProducts.set(products);
+          this.status.set('ready');
+        },
+        error: () => this.status.set('error'),
+      });
   }
 }
