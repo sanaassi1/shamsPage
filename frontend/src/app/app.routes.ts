@@ -13,6 +13,7 @@ import { CategoryForm } from './features/admin/categories/category-form/category
 import { ProductList } from './features/admin/products/product-list/product-list';
 import { ProductForm } from './features/admin/products/product-form/product-form';
 import { FeaturedProducts } from './features/admin/featured/featured-products';
+import { SiteSettingsForm } from './features/admin/settings/site-settings-form';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -40,7 +41,7 @@ export const routes: Routes = [
       { path: 'products/new', component: ProductForm, title: 'New Product | SHAMS Printing' },
       { path: 'products/:productId/edit', component: ProductForm, title: 'Edit Product | SHAMS Printing' },
       { path: 'featured', component: FeaturedProducts, title: 'Our Work | SHAMS Printing' },
-      // Tasks 15 each append one entry here.
+      { path: 'settings', component: SiteSettingsForm, title: 'Website Settings | SHAMS Printing' },
     ],
   },
   { path: '**', redirectTo: '' },

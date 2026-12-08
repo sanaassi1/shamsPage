@@ -1,0 +1,187 @@
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('error') {
+    <app-error-state></app-error-state>
+  }
+  @case ('ready') {
+    <section class="site-settings-form">
+      <h1>{{ 'admin.settings.title' | translate }}</h1>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <fieldset>
+          <legend>{{ 'admin.settings.hero' | translate }}</legend>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.heroHeadlineAr' | translate }}</span>
+            <input type="text" formControlName="heroHeadlineAr" dir="rtl" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.heroHeadlineEn' | translate }}</span>
+            <input type="text" formControlName="heroHeadlineEn" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.heroSubtitleAr' | translate }}</span>
+            <input type="text" formControlName="heroSubtitleAr" dir="rtl" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.heroSubtitleEn' | translate }}</span>
+            <input type="text" formControlName="heroSubtitleEn" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.heroCtaAr' | translate }}</span>
+            <input type="text" formControlName="heroCtaAr" dir="rtl" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.heroCtaEn' | translate }}</span>
+            <input type="text" formControlName="heroCtaEn" />
+          </label>
+          <div class="site-settings-form__image">
+            <span>{{ 'admin.settings.heroImage' | translate }}</span>
+            <app-image-upload-field
+              [currentImageUrl]="settings()?.heroImageUrl ?? null"
+              [uploading]="heroImageUploading()"
+              [errorMessage]="heroImageErrorKey() ? (heroImageErrorKey()! | translate) : null"
+              (fileSelected)="onHeroImageSelected($event)"
+            ></app-image-upload-field>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{{ 'admin.settings.about' | translate }}</legend>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.aboutTextAr' | translate }}</span>
+            <textarea formControlName="aboutTextAr" dir="rtl"></textarea>
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.aboutTextEn' | translate }}</span>
+            <textarea formControlName="aboutTextEn"></textarea>
+          </label>
+          <div class="site-settings-form__image">
+            <span>{{ 'admin.settings.aboutImage' | translate }}</span>
+            <app-image-upload-field
+              [currentImageUrl]="settings()?.aboutImageUrl ?? null"
+              [uploading]="aboutImageUploading()"
+              [errorMessage]="aboutImageErrorKey() ? (aboutImageErrorKey()! | translate) : null"
+              (fileSelected)="onAboutImageSelected($event)"
+            ></app-image-upload-field>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{{ 'admin.settings.whyChooseUs' | translate }}</legend>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.whyTitleAr' | translate }}</span>
+            <input type="text" formControlName="whyTitleAr" dir="rtl" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.whyTitleEn' | translate }}</span>
+            <input type="text" formControlName="whyTitleEn" />
+          </label>
+
+          @for (itemGroup of whyChooseUsItemsArray.controls; track $index) {
+            <div class="site-settings-form__why-item" [formGroup]="itemGroup">
+              <h3>{{ 'admin.settings.whyItem' | translate }} {{ $index + 1 }}</h3>
+              <label class="site-settings-form__field">
+                <span>{{ 'admin.settings.whyIcon' | translate }}</span>
+                <select formControlName="iconKey">
+                  @for (icon of iconOptions; track icon) {
+                    <option [value]="icon">{{ icon }}</option>
+                  }
+                </select>
+              </label>
+              <label class="site-settings-form__field">
+                <span>{{ 'admin.settings.whyItemTitleAr' | translate }}</span>
+                <input type="text" formControlName="titleAr" dir="rtl" />
+              </label>
+              <label class="site-settings-form__field">
+                <span>{{ 'admin.settings.whyItemTitleEn' | translate }}</span>
+                <input type="text" formControlName="titleEn" />
+              </label>
+              <label class="site-settings-form__field">
+                <span>{{ 'admin.settings.whyItemDescriptionAr' | translate }}</span>
+                <textarea formControlName="descriptionAr" dir="rtl"></textarea>
+              </label>
+              <label class="site-settings-form__field">
+                <span>{{ 'admin.settings.whyItemDescriptionEn' | translate }}</span>
+                <textarea formControlName="descriptionEn"></textarea>
+              </label>
+            </div>
+          }
+        </fieldset>
+
+        <fieldset>
+          <legend>{{ 'admin.settings.contact' | translate }}</legend>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.phone' | translate }}</span>
+            <input type="text" formControlName="phone" />
+            @if (fieldErrors()['phone']) {
+              <span class="site-settings-form__field-error">{{ fieldErrors()['phone'] }}</span>
+            } @else if (form.controls.phone.touched && form.controls.phone.invalid) {
+              <span class="site-settings-form__field-error">{{ 'admin.settings.phoneInvalid' | translate }}</span>
+            }
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.whatsapp' | translate }}</span>
+            <input type="text" formControlName="whatsappNumber" />
+            @if (form.controls.whatsappNumber.touched && form.controls.whatsappNumber.invalid) {
+              <span class="site-settings-form__field-error">{{ 'admin.settings.phoneInvalid' | translate }}</span>
+            }
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.instagram' | translate }}</span>
+            <input type="text" formControlName="instagramUrl" />
+            @if (form.controls.instagramUrl.touched && form.controls.instagramUrl.invalid) {
+              <span class="site-settings-form__field-error">{{ 'admin.settings.urlInvalid' | translate }}</span>
+            }
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.facebook' | translate }}</span>
+            <input type="text" formControlName="facebookUrl" />
+            @if (form.controls.facebookUrl.touched && form.controls.facebookUrl.invalid) {
+              <span class="site-settings-form__field-error">{{ 'admin.settings.urlInvalid' | translate }}</span>
+            }
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.addressAr' | translate }}</span>
+            <input type="text" formControlName="addressAr" dir="rtl" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.addressEn' | translate }}</span>
+            <input type="text" formControlName="addressEn" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.googleMapsUrl' | translate }}</span>
+            <input type="text" formControlName="googleMapsUrl" />
+            @if (form.controls.googleMapsUrl.touched && form.controls.googleMapsUrl.invalid) {
+              <span class="site-settings-form__field-error">{{ 'admin.settings.urlInvalid' | translate }}</span>
+            }
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>{{ 'admin.settings.footer' | translate }}</legend>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.footerTextAr' | translate }}</span>
+            <input type="text" formControlName="footerTextAr" dir="rtl" />
+          </label>
+          <label class="site-settings-form__field">
+            <span>{{ 'admin.settings.footerTextEn' | translate }}</span>
+            <input type="text" formControlName="footerTextEn" />
+          </label>
+        </fieldset>
+
+        @if (errorKey()) {
+          <p class="site-settings-form__error" role="alert">{{ errorKey()! | translate }}</p>
+        }
+        @if (saveSuccess()) {
+          <p class="site-settings-form__success">{{ 'admin.common.saved' | translate }}</p>
+        }
+
+        <button type="submit" [disabled]="saving()">
+          {{ (saving() ? 'admin.common.saving' : 'admin.common.save') | translate }}
+        </button>
+      </form>
+    </section>
+  }
+}

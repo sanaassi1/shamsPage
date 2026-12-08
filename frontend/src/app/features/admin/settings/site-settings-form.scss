@@ -1,0 +1,81 @@
+.site-settings-form fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-block-end: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 36rem;
+}
+
+.site-settings-form legend {
+  font-weight: 600;
+  padding-inline: var(--space-2);
+}
+
+.site-settings-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.9rem;
+
+  input,
+  select,
+  textarea {
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-teal);
+      outline-offset: 2px;
+    }
+  }
+
+  textarea {
+    min-height: 4rem;
+    resize: vertical;
+  }
+}
+
+.site-settings-form__why-item {
+  border-top: 1px dashed var(--color-border);
+  padding-block-start: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  h3 {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+.site-settings-form__field-error,
+.site-settings-form__error {
+  color: var(--color-orange);
+  font-size: 0.85rem;
+}
+
+.site-settings-form__success {
+  color: var(--color-teal);
+  font-size: 0.9rem;
+}
+
+.site-settings-form form > button {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-teal);
+  color: var(--color-white);
+  font-weight: 600;
+  cursor: pointer;
+  align-self: start;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
