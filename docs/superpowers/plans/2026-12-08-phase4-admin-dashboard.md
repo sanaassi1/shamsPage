@@ -3542,7 +3542,13 @@ git commit -m "feat(frontend): add admin category list page"
 ```typescript
 import { Component, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -3554,6 +3560,13 @@ import { ImageUploadField } from '../../../../shared/admin/image-upload-field/im
 
 type CategoryFormStatus = 'loading' | 'ready' | 'notFound';
 
+type CategoryFormGroup = FormGroup<{
+  nameAr: FormControl<string>;
+  nameEn: FormControl<string>;
+  descriptionAr: FormControl<string>;
+  descriptionEn: FormControl<string>;
+}>;
+
 @Component({
   selector: 'app-category-form',
   imports: [RouterLink, ReactiveFormsModule, TranslatePipe, LoadingIndicator, ImageUploadField],
@@ -3561,12 +3574,12 @@ type CategoryFormStatus = 'loading' | 'ready' | 'notFound';
   styleUrl: './category-form.scss',
 })
 export class CategoryForm {
-  readonly form = this.formBuilder.nonNullable.group({
-    nameAr: ['', Validators.required],
-    nameEn: ['', Validators.required],
-    descriptionAr: [''],
-    descriptionEn: [''],
-  });
+  // Built in the constructor body (not as a field initializer): with `target: ES2022`,
+  // field initializers run under `useDefineForClassFields` semantics, which execute in
+  // declaration order *before* the constructor body assigns parameter properties. A
+  // field initializer referencing `this.formBuilder` here would read it before it's set,
+  // triggering TS2729 ("used before its initialization") — the same issue Task 6 hit.
+  readonly form: CategoryFormGroup;
 
   readonly categoryId = signal<string | null>(null);
   readonly status = signal<CategoryFormStatus>('ready');
@@ -3585,6 +3598,13 @@ export class CategoryForm {
     private readonly router: Router,
     destroyRef: DestroyRef,
   ) {
+    this.form = this.formBuilder.nonNullable.group({
+      nameAr: ['', Validators.required],
+      nameEn: ['', Validators.required],
+      descriptionAr: [''],
+      descriptionEn: [''],
+    });
+
     const id = this.route.snapshot.paramMap.get('categoryId');
     if (id) {
       this.categoryId.set(id);
@@ -4659,7 +4679,13 @@ git commit -m "feat(frontend): add admin product list page"
 ```typescript
 import { Component, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin, of } from 'rxjs';
@@ -4673,6 +4699,14 @@ import { LoadingIndicator } from '../../../../shared/ui/loading-indicator/loadin
 
 type ProductFormStatus = 'loading' | 'ready' | 'notFound';
 
+type ProductFormGroup = FormGroup<{
+  categoryId: FormControl<string>;
+  nameAr: FormControl<string>;
+  nameEn: FormControl<string>;
+  descriptionAr: FormControl<string>;
+  descriptionEn: FormControl<string>;
+}>;
+
 @Component({
   selector: 'app-product-form',
   imports: [RouterLink, ReactiveFormsModule, TranslatePipe, LoadingIndicator],
@@ -4680,13 +4714,12 @@ type ProductFormStatus = 'loading' | 'ready' | 'notFound';
   styleUrl: './product-form.scss',
 })
 export class ProductForm {
-  readonly form = this.formBuilder.nonNullable.group({
-    categoryId: ['', Validators.required],
-    nameAr: ['', Validators.required],
-    nameEn: ['', Validators.required],
-    descriptionAr: [''],
-    descriptionEn: [''],
-  });
+  // Built in the constructor body (not as a field initializer): with `target: ES2022`,
+  // field initializers run under `useDefineForClassFields` semantics, which execute in
+  // declaration order *before* the constructor body assigns parameter properties. A
+  // field initializer referencing `this.formBuilder` here would read it before it's set,
+  // triggering TS2729 ("used before its initialization") — the same issue Task 6 hit.
+  readonly form: ProductFormGroup;
 
   readonly productId = signal<string | null>(null);
   readonly status = signal<ProductFormStatus>('loading');
@@ -4705,6 +4738,14 @@ export class ProductForm {
     private readonly router: Router,
     destroyRef: DestroyRef,
   ) {
+    this.form = this.formBuilder.nonNullable.group({
+      categoryId: ['', Validators.required],
+      nameAr: ['', Validators.required],
+      nameEn: ['', Validators.required],
+      descriptionAr: [''],
+      descriptionEn: [''],
+    });
+
     const id = this.route.snapshot.paramMap.get('productId');
     this.productId.set(id);
 
@@ -5978,7 +6019,14 @@ git commit -m "feat(frontend): add Our Work featured products page"
 ```typescript
 import { Component, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import {
@@ -5996,6 +6044,37 @@ type SiteSettingsFormStatus = 'loading' | 'error' | 'ready';
 
 const ICON_OPTIONS: WhyChooseUsIconKey[] = ['QUALITY', 'VARIETY', 'DETAIL', 'SPEED'];
 
+type WhyChooseUsItemFormGroup = FormGroup<{
+  iconKey: FormControl<WhyChooseUsIconKey>;
+  titleAr: FormControl<string>;
+  titleEn: FormControl<string>;
+  descriptionAr: FormControl<string>;
+  descriptionEn: FormControl<string>;
+}>;
+
+type SiteSettingsFormGroup = FormGroup<{
+  heroHeadlineAr: FormControl<string>;
+  heroHeadlineEn: FormControl<string>;
+  heroSubtitleAr: FormControl<string>;
+  heroSubtitleEn: FormControl<string>;
+  heroCtaAr: FormControl<string>;
+  heroCtaEn: FormControl<string>;
+  aboutTextAr: FormControl<string>;
+  aboutTextEn: FormControl<string>;
+  whyTitleAr: FormControl<string>;
+  whyTitleEn: FormControl<string>;
+  whyChooseUsItems: FormArray<WhyChooseUsItemFormGroup>;
+  footerTextAr: FormControl<string>;
+  footerTextEn: FormControl<string>;
+  phone: FormControl<string>;
+  whatsappNumber: FormControl<string>;
+  instagramUrl: FormControl<string>;
+  facebookUrl: FormControl<string>;
+  addressAr: FormControl<string>;
+  addressEn: FormControl<string>;
+  googleMapsUrl: FormControl<string>;
+}>;
+
 @Component({
   selector: 'app-site-settings-form',
   imports: [ReactiveFormsModule, TranslatePipe, LoadingIndicator, ErrorState, ImageUploadField],
@@ -6005,33 +6084,16 @@ const ICON_OPTIONS: WhyChooseUsIconKey[] = ['QUALITY', 'VARIETY', 'DETAIL', 'SPE
 export class SiteSettingsForm {
   readonly iconOptions = ICON_OPTIONS;
 
-  readonly form = this.formBuilder.nonNullable.group({
-    heroHeadlineAr: [''],
-    heroHeadlineEn: [''],
-    heroSubtitleAr: [''],
-    heroSubtitleEn: [''],
-    heroCtaAr: [''],
-    heroCtaEn: [''],
-    aboutTextAr: [''],
-    aboutTextEn: [''],
-    whyTitleAr: [''],
-    whyTitleEn: [''],
-    whyChooseUsItems: this.formBuilder.array([
-      this.buildWhyChooseUsItemGroup(),
-      this.buildWhyChooseUsItemGroup(),
-      this.buildWhyChooseUsItemGroup(),
-      this.buildWhyChooseUsItemGroup(),
-    ]),
-    footerTextAr: [''],
-    footerTextEn: [''],
-    phone: ['', Validators.pattern(/^[+0-9 ()-]{6,20}$/)],
-    whatsappNumber: ['', Validators.pattern(/^[+0-9 ()-]{6,20}$/)],
-    instagramUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
-    facebookUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
-    addressAr: [''],
-    addressEn: [''],
-    googleMapsUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
-  });
+  // Built in the constructor body (not as a field initializer): with `target: ES2022`,
+  // field initializers run under `useDefineForClassFields` semantics, which execute in
+  // declaration order *before* the constructor body assigns parameter properties. A
+  // field initializer referencing `this.formBuilder` here would read it before it's set,
+  // triggering TS2729 ("used before its initialization") — the same issue Task 6 hit.
+  // `buildWhyChooseUsItemGroup()` below stays a plain method (not a field initializer) —
+  // methods only run when called, so they carry no such hazard on their own; the hazard is
+  // specifically the `readonly form = ...` field initializer calling it four times at
+  // field-initialization time.
+  readonly form: SiteSettingsFormGroup;
 
   readonly status = signal<SiteSettingsFormStatus>('loading');
   readonly settings = signal<SiteSettingsAdmin | null>(null);
@@ -6051,6 +6113,34 @@ export class SiteSettingsForm {
     private readonly siteSettingsService: SiteSettingsAdminService,
     destroyRef: DestroyRef,
   ) {
+    this.form = this.formBuilder.nonNullable.group({
+      heroHeadlineAr: [''],
+      heroHeadlineEn: [''],
+      heroSubtitleAr: [''],
+      heroSubtitleEn: [''],
+      heroCtaAr: [''],
+      heroCtaEn: [''],
+      aboutTextAr: [''],
+      aboutTextEn: [''],
+      whyTitleAr: [''],
+      whyTitleEn: [''],
+      whyChooseUsItems: this.formBuilder.array([
+        this.buildWhyChooseUsItemGroup(),
+        this.buildWhyChooseUsItemGroup(),
+        this.buildWhyChooseUsItemGroup(),
+        this.buildWhyChooseUsItemGroup(),
+      ]),
+      footerTextAr: [''],
+      footerTextEn: [''],
+      phone: ['', Validators.pattern(/^[+0-9 ()-]{6,20}$/)],
+      whatsappNumber: ['', Validators.pattern(/^[+0-9 ()-]{6,20}$/)],
+      instagramUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
+      facebookUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
+      addressAr: [''],
+      addressEn: [''],
+      googleMapsUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
+    });
+
     this.siteSettingsService
       .getAdmin()
       .pipe(takeUntilDestroyed(destroyRef))
