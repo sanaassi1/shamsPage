@@ -52,7 +52,23 @@
       "cancel": "Cancel",
       "uploading": "Uploading...",
       "chooseImage": "Choose image",
-      "unexpectedError": "Something went wrong. Please try again."
+      "unexpectedError": "Something went wrong. Please try again.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "categories": {
+      "title": "Categories",
+      "add": "Add Category",
+      "empty": "No categories yet. Add your first one.",
+      "columnName": "Name",
+      "columnStatus": "Status",
+      "columnActions": "Actions",
+      "deleteConfirm": "Delete this category? This cannot be undone.",
+      "deleteConflict": "This category still has products assigned to it and cannot be deleted."
     },
     "login": {
       "title": "Admin Login",

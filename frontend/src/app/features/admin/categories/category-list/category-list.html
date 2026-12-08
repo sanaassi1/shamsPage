@@ -1,0 +1,80 @@
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('error') {
+    <app-error-state></app-error-state>
+  }
+  @case ('ready') {
+    <section class="category-list">
+      <div class="category-list__header">
+        <h1>{{ 'admin.categories.title' | translate }}</h1>
+        <a routerLink="/admin/categories/new" class="category-list__add">
+          {{ 'admin.categories.add' | translate }}
+        </a>
+      </div>
+
+      @if (actionErrorKey()) {
+        <p class="category-list__error" role="alert">{{ actionErrorKey()! | translate }}</p>
+      }
+
+      @if (categories().length === 0) {
+        <app-empty-state [message]="'admin.categories.empty' | translate"></app-empty-state>
+      } @else {
+        <table class="category-list__table">
+          <thead>
+            <tr>
+              <th>{{ 'admin.categories.columnName' | translate }}</th>
+              <th>{{ 'admin.categories.columnStatus' | translate }}</th>
+              <th>{{ 'admin.categories.columnActions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (category of categories(); track category.id; let i = $index) {
+              <tr>
+                <td>
+                  {{ category.nameAr | localized: category.nameEn : languageService.currentLanguage() }}
+                </td>
+                <td>
+                  <button type="button" (click)="toggleStatus(category)">
+                    {{ (category.isActive ? 'admin.common.active' : 'admin.common.inactive') | translate }}
+                  </button>
+                </td>
+                <td class="category-list__actions">
+                  <button
+                    type="button"
+                    [disabled]="i === 0"
+                    (click)="moveUp(i)"
+                    [attr.aria-label]="'admin.common.moveUp' | translate"
+                  >
+                    &#9650;
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="i === categories().length - 1"
+                    (click)="moveDown(i)"
+                    [attr.aria-label]="'admin.common.moveDown' | translate"
+                  >
+                    &#9660;
+                  </button>
+                  <a [routerLink]="['/admin/categories', category.id, 'edit']">
+                    {{ 'admin.common.edit' | translate }}
+                  </a>
+                  <button type="button" (click)="confirmDelete(category.id); deleteDialog.open()">
+                    {{ 'admin.common.delete' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+}
+
+<app-confirm-dialog
+  #deleteDialog
+  [message]="'admin.categories.deleteConfirm' | translate"
+  (confirmed)="deleteConfirmed()"
+></app-confirm-dialog>

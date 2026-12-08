@@ -8,6 +8,7 @@ import { ProductDetail } from './features/product-detail/product-detail';
 import { AdminLogin } from './features/admin/login/admin-login';
 import { AdminLayout } from './layout/admin-layout/admin-layout';
 import { DashboardOverview } from './features/admin/dashboard/dashboard-overview';
+import { CategoryList } from './features/admin/categories/category-list/category-list';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -28,7 +29,8 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', component: DashboardOverview, title: 'Dashboard | SHAMS Printing' },
-      // Tasks 8, 9, 10, 11, 12, 14, 15 each append one entry here.
+      { path: 'categories', component: CategoryList, title: 'Manage Categories | SHAMS Printing' },
+      // Tasks 10, 11, 12, 14, 15 each append one entry here.
     ],
   },
   { path: '**', redirectTo: '' },
