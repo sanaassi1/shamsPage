@@ -111,4 +111,86 @@ class AdminProductControllerTest {
         mockMvc.perform(delete("/api/admin/products/" + productId + "/images/" + imageId))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void update_returnsUpdatedProduct() throws Exception {
+        UUID id = UUID.randomUUID();
+        ProductUpsertRequest request = new ProductUpsertRequest();
+        request.setCategoryId(UUID.randomUUID());
+        request.setNameAr("منتج محدث");
+        request.setNameEn("Updated Product");
+        ProductAdminDto response = new ProductAdminDto(
+                id, request.getCategoryId(), "Cat", "منتج محدث", "Updated Product", null, null,
+                false, true, 0, Instant.now(), Instant.now(), List.of());
+        when(productService.update(eq(id), any())).thenReturn(response);
+
+        mockMvc.perform(put("/api/admin/products/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nameEn").value("Updated Product"));
+    }
+
+    @Test
+    void setStatus_returnsUpdatedProduct() throws Exception {
+        UUID id = UUID.randomUUID();
+        ProductAdminDto response = new ProductAdminDto(
+                id, UUID.randomUUID(), "Cat", "منتج", "Product", null, null, false, false, 0, Instant.now(), Instant.now(), List.of());
+        when(productService.setStatus(eq(id), eq(false))).thenReturn(response);
+
+        StatusUpdateRequest request = new StatusUpdateRequest();
+        request.setIsActive(false);
+
+        mockMvc.perform(patch("/api/admin/products/" + id + "/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isActive").value(false));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reorder_withValidPayload_returns204() throws Exception {
+        ReorderRequest request = new ReorderRequest();
+        UUID testId = UUID.randomUUID();
+        ReorderItem item = new ReorderItem();
+        item.setId(testId);
+        item.setDisplayOrder(1);
+        request.setItems(List.of(item));
+
+        mockMvc.perform(patch("/api/admin/products/reorder")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNoContent());
+
+        var captor = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(productService).reorder(captor.capture());
+        List<ReorderItem> captured = captor.getValue();
+        org.junit.jupiter.api.Assertions.assertEquals(1, captured.size());
+        org.junit.jupiter.api.Assertions.assertEquals(testId, captured.get(0).getId());
+        org.junit.jupiter.api.Assertions.assertEquals(1, captured.get(0).getDisplayOrder());
+    }
+
+    @Test
+    void delete_callsServiceThenCleansUpEveryReturnedImagekitFile() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(productService.delete(id)).thenReturn(List.of("file-a", "file-b"));
+
+        mockMvc.perform(delete("/api/admin/products/" + id))
+                .andExpect(status().isNoContent());
+
+        verify(imageKitService).delete("file-a");
+        verify(imageKitService).delete("file-b");
+    }
+
+    @Test
+    void delete_stillReturnsNoContentWhenImageKitDeleteFails() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(productService.delete(id)).thenReturn(List.of("file-a"));
+        doThrow(new com.shamsprinting.common.ImageUploadException("boom", new RuntimeException()))
+                .when(imageKitService).delete("file-a");
+
+        mockMvc.perform(delete("/api/admin/products/" + id))
+                .andExpect(status().isNoContent());
+    }
 }
