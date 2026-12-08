@@ -4,11 +4,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ShamsPrintingApplicationSmokeTest {
+class ShamsPrintingApplicationSmokeTest extends AbstractPostgresIntegrationTest {
 
     @Test
     void contextLoads() {
-        // Intentionally empty: a successful context load (incl. Flyway migrating
-        // the real local database configured in backend/.env) is the assertion.
+        // Intentionally empty: a successful context load (incl. Flyway migrating the
+        // Testcontainers-provided Postgres instance) is the assertion.
     }
 }

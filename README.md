@@ -55,6 +55,17 @@ npm start
 ```
 The Angular dev server proxies/talks to the backend at the URL configured in `frontend/src/environments/environment.ts` (no secrets live in the frontend).
 
+## Running tests
+
+**Frontend:** `cd frontend && npm test` — no setup required.
+
+**Backend:** `cd backend && mvn test` — requires Docker to be running locally. The full-context
+integration tests (`ShamsPrintingApplicationSmokeTest`, `ProductCatalogueIntegrationTest`,
+`SecurityConfigTest`) use [Testcontainers](https://testcontainers.com/) to start a real, throwaway
+`postgres:16-alpine` container automatically — this is separate from, and does not touch, the
+database configured via `DB_URL` in `backend/.env` for actually running the app with
+`mvn spring-boot:run`.
+
 ## Auth design note
 Access tokens are short-lived JWTs returned in the login response body and kept in memory on the frontend (never `localStorage`), attached via an HTTP interceptor. There is no refresh token — this avoids the extra attack surface of persisted refresh tokens for what is a single-admin internal tool; the trade-off is that the admin must log in again after the token expires. Logout is primarily client-side token discard plus natural short expiry.
 

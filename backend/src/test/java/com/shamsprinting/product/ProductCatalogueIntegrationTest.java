@@ -1,5 +1,6 @@
 package com.shamsprinting.product;
 
+import com.shamsprinting.AbstractPostgresIntegrationTest;
 import com.shamsprinting.auth.dto.LoginRequest;
 import com.shamsprinting.auth.dto.LoginResponse;
 import com.shamsprinting.category.dto.CategoryAdminDto;
@@ -18,7 +19,7 @@ import org.springframework.http.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class ProductCatalogueIntegrationTest {
+class ProductCatalogueIntegrationTest extends AbstractPostgresIntegrationTest {
 
     @Autowired
     private TestRestTemplate restTemplate;

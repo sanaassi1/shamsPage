@@ -1,5 +1,6 @@
 package com.shamsprinting.security;
 
+import com.shamsprinting.AbstractPostgresIntegrationTest;
 import com.shamsprinting.auth.dto.LoginRequest;
 import com.shamsprinting.auth.dto.LoginResponse;
 import com.shamsprinting.auth.dto.MeResponse;
@@ -12,7 +13,7 @@ import org.springframework.http.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class SecurityConfigTest {
+class SecurityConfigTest extends AbstractPostgresIntegrationTest {
 
     @org.springframework.beans.factory.annotation.Autowired
     private TestRestTemplate restTemplate;
