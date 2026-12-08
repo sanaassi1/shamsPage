@@ -93,10 +93,10 @@ describe('CategoryDetail', () => {
     await setup('missing', { categoryDetail: { notFound: 'This category could not be found.' } });
 
     // forkJoin unsubscribes its sibling source the instant the first one errors, so the
-    // products request becomes a cancelled (not "open") pending request — httpMock.verify()
-    // does not complain about it, and attempting to flush it afterward would throw "Cannot
-    // flush a cancelled request". Flush only the category request; do not also expectOne+flush
-    // the products endpoint here.
+    // products request becomes cancelled — attempting to flush it afterward would throw
+    // "Cannot flush a cancelled request". Flush only the category request; do not also
+    // expectOne+flush the products endpoint here. The cancelled request still shows up in
+    // httpMock's open list, so afterEach uses verify({ ignoreCancelled: true }) to tolerate it.
     httpMock.expectOne(`${environment.apiBaseUrl}/categories/missing`).flush('not found', {
       status: 404,
       statusText: 'Not Found',
