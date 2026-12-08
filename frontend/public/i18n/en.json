@@ -63,6 +63,16 @@
       "invalidCredentials": "Invalid username or password.",
       "submit": "Log In",
       "submitting": "Logging in..."
+    },
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "categories": "Categories",
+      "products": "Products",
+      "featured": "Our Work",
+      "settings": "Website Settings",
+      "logout": "Logout",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     }
   }
 }

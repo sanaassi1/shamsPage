@@ -1,0 +1,43 @@
+<button
+  type="button"
+  class="admin-sidebar__toggle"
+  [attr.aria-expanded]="isMobileMenuOpen()"
+  aria-controls="admin-sidebar-nav"
+  [attr.aria-label]="(isMobileMenuOpen() ? 'admin.sidebar.closeMenu' : 'admin.sidebar.openMenu') | translate"
+  (click)="toggleMobileMenu()"
+>
+  <span class="admin-sidebar__toggle-bar"></span>
+  <span class="admin-sidebar__toggle-bar"></span>
+  <span class="admin-sidebar__toggle-bar"></span>
+</button>
+
+<aside id="admin-sidebar-nav" class="admin-sidebar" [class.admin-sidebar--open]="isMobileMenuOpen()">
+  <app-logo></app-logo>
+
+  <nav class="admin-sidebar__nav">
+    <a
+      routerLink="/admin"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      (click)="closeMobileMenu()"
+    >
+      {{ 'admin.sidebar.dashboard' | translate }}
+    </a>
+    <a routerLink="/admin/categories" routerLinkActive="is-active" (click)="closeMobileMenu()">
+      {{ 'admin.sidebar.categories' | translate }}
+    </a>
+    <a routerLink="/admin/products" routerLinkActive="is-active" (click)="closeMobileMenu()">
+      {{ 'admin.sidebar.products' | translate }}
+    </a>
+    <a routerLink="/admin/featured" routerLinkActive="is-active" (click)="closeMobileMenu()">
+      {{ 'admin.sidebar.featured' | translate }}
+    </a>
+    <a routerLink="/admin/settings" routerLinkActive="is-active" (click)="closeMobileMenu()">
+      {{ 'admin.sidebar.settings' | translate }}
+    </a>
+  </nav>
+
+  <button type="button" class="admin-sidebar__logout" (click)="logout()">
+    {{ 'admin.sidebar.logout' | translate }}
+  </button>
+</aside>

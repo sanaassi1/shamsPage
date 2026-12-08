@@ -5,6 +5,9 @@ import { Home } from './features/home/home';
 import { Categories } from './features/categories/categories';
 import { CategoryDetail } from './features/category-detail/category-detail';
 import { ProductDetail } from './features/product-detail/product-detail';
+import { AdminLogin } from './features/admin/login/admin-login';
+import { AdminLayout } from './layout/admin-layout/admin-layout';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -15,7 +18,16 @@ export const routes: Routes = [
       { path: 'categories', component: Categories, title: 'Categories | SHAMS Printing' },
       { path: 'categories/:categoryId', component: CategoryDetail, title: 'Category | SHAMS Printing' },
       { path: 'products/:productId', component: ProductDetail, title: 'Product | SHAMS Printing' },
-      { path: '**', redirectTo: '' },
     ],
   },
+  { path: 'admin/login', component: AdminLogin, title: 'Admin Login | SHAMS Printing' },
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [authGuard],
+    children: [
+      // Tasks 8, 9, 10, 11, 12, 14, 15 each append one entry here.
+    ],
+  },
+  { path: '**', redirectTo: '' },
 ];

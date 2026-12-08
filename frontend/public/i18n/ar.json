@@ -63,6 +63,16 @@
       "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
       "submit": "تسجيل الدخول",
       "submitting": "جارٍ تسجيل الدخول..."
+    },
+    "sidebar": {
+      "dashboard": "لوحة التحكم",
+      "categories": "الفئات",
+      "products": "المنتجات",
+      "featured": "أعمالنا",
+      "settings": "إعدادات الموقع",
+      "logout": "تسجيل الخروج",
+      "openMenu": "فتح القائمة",
+      "closeMenu": "إغلاق القائمة"
     }
   }
 }
