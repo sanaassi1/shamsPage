@@ -1,3 +1,43 @@
-<section class="container">
-  <h1>{{ 'productDetail.title' | translate }}</h1>
+<section class="product-detail container">
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-indicator></app-loading-indicator>
+    }
+    @case ('error') {
+      <app-error-state></app-error-state>
+    }
+    @case ('notFound') {
+      <app-error-state [message]="'productDetail.notFound' | translate"></app-error-state>
+    }
+    @case ('ready') {
+      <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
+        <a [routerLink]="['/categories', product()!.category.id]">
+          {{
+            product()!.category.nameAr
+              | localized: product()!.category.nameEn : languageService.currentLanguage()
+          }}
+        </a>
+      </nav>
+
+      <div class="product-detail__layout">
+        <app-image-carousel
+          [images]="product()!.imageUrls"
+          [altText]="(product()!.nameAr | localized: product()!.nameEn : languageService.currentLanguage()) ?? ''"
+        ></app-image-carousel>
+
+        <div class="product-detail__info">
+          <h1>{{ product()!.nameAr | localized: product()!.nameEn : languageService.currentLanguage() }}</h1>
+
+          @if (product()!.descriptionAr | localized: product()!.descriptionEn : languageService.currentLanguage()) {
+            <p>
+              {{
+                product()!.descriptionAr
+                  | localized: product()!.descriptionEn : languageService.currentLanguage()
+              }}
+            </p>
+          }
+        </div>
+      </div>
+    }
+  }
 </section>

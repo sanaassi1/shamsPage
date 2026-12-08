@@ -43,6 +43,7 @@
     "notFound": "This category could not be found."
   },
   "productDetail": {
-    "title": "Product"
+    "title": "Product",
+    "notFound": "This product could not be found."
   }
 }
