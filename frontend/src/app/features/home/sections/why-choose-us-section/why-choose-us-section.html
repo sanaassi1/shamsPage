@@ -1,0 +1,19 @@
+@if (settings().whyChooseUsItems.length > 0) {
+  <section class="why container">
+    @if (settings().whyTitleAr | localized: settings().whyTitleEn : languageService.currentLanguage()) {
+      <h2>{{ settings().whyTitleAr | localized: settings().whyTitleEn : languageService.currentLanguage() }}</h2>
+    }
+
+    <div class="why__grid">
+      @for (item of settings().whyChooseUsItems; track item.id) {
+        <div class="why__item">
+          <app-icon [name]="iconNameFor(item.iconKey)"></app-icon>
+          <h3>{{ item.titleAr | localized: item.titleEn : languageService.currentLanguage() }}</h3>
+          @if (item.descriptionAr | localized: item.descriptionEn : languageService.currentLanguage()) {
+            <p>{{ item.descriptionAr | localized: item.descriptionEn : languageService.currentLanguage() }}</p>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}
