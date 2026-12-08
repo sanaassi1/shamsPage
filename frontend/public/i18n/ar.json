@@ -73,6 +73,17 @@
       "logout": "تسجيل الخروج",
       "openMenu": "فتح القائمة",
       "closeMenu": "إغلاق القائمة"
+    },
+    "dashboard": {
+      "title": "لوحة التحكم",
+      "totalCategories": "إجمالي الفئات",
+      "totalProducts": "إجمالي المنتجات",
+      "addCategory": "إضافة فئة",
+      "addProduct": "إضافة منتج",
+      "recentProducts": "المنتجات المضافة حديثًا",
+      "featuredProducts": "المنتجات المميزة",
+      "noProducts": "لا توجد منتجات حتى الآن.",
+      "noFeatured": "لا توجد منتجات مميزة حتى الآن."
     }
   }
 }

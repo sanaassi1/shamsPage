@@ -1,0 +1,61 @@
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('error') {
+    <app-error-state></app-error-state>
+  }
+  @case ('ready') {
+    <section class="dashboard-overview">
+      <h1>{{ 'admin.dashboard.title' | translate }}</h1>
+
+      <div class="dashboard-overview__stats">
+        <div class="dashboard-overview__stat">
+          <span class="dashboard-overview__stat-value">{{ summary()!.totalCategories }}</span>
+          <span>{{ 'admin.dashboard.totalCategories' | translate }}</span>
+        </div>
+        <div class="dashboard-overview__stat">
+          <span class="dashboard-overview__stat-value">{{ summary()!.totalProducts }}</span>
+          <span>{{ 'admin.dashboard.totalProducts' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="dashboard-overview__actions">
+        <a routerLink="/admin/categories/new" class="dashboard-overview__action">
+          {{ 'admin.dashboard.addCategory' | translate }}
+        </a>
+        <a routerLink="/admin/products/new" class="dashboard-overview__action">
+          {{ 'admin.dashboard.addProduct' | translate }}
+        </a>
+      </div>
+
+      <div class="dashboard-overview__lists">
+        <div>
+          <h2>{{ 'admin.dashboard.recentProducts' | translate }}</h2>
+          @if (summary()!.recentProducts.length === 0) {
+            <p>{{ 'admin.dashboard.noProducts' | translate }}</p>
+          } @else {
+            <ul>
+              @for (product of summary()!.recentProducts; track product.id) {
+                <li>{{ product.nameAr | localized: product.nameEn : languageService.currentLanguage() }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div>
+          <h2>{{ 'admin.dashboard.featuredProducts' | translate }}</h2>
+          @if (summary()!.featuredProducts.length === 0) {
+            <p>{{ 'admin.dashboard.noFeatured' | translate }}</p>
+          } @else {
+            <ul>
+              @for (product of summary()!.featuredProducts; track product.id) {
+                <li>{{ product.nameAr | localized: product.nameEn : languageService.currentLanguage() }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </section>
+  }
+}

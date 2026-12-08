@@ -73,6 +73,17 @@
       "logout": "Logout",
       "openMenu": "Open menu",
       "closeMenu": "Close menu"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "totalCategories": "Total Categories",
+      "totalProducts": "Total Products",
+      "addCategory": "Add Category",
+      "addProduct": "Add Product",
+      "recentProducts": "Recently Added Products",
+      "featuredProducts": "Featured Products",
+      "noProducts": "No products yet.",
+      "noFeatured": "No products are featured yet."
     }
   }
 }
