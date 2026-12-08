@@ -1,0 +1,18 @@
+.featured {
+  padding-block: var(--space-6);
+}
+
+.featured h2 {
+  text-align: center;
+  margin-block-end: var(--space-5);
+}
+
+.featured__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

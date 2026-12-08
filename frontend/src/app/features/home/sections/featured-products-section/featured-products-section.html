@@ -1,0 +1,11 @@
+@if (products().length > 0) {
+  <section class="featured container">
+    <h2>{{ 'home.featured.title' | translate }}</h2>
+
+    <div class="featured__grid">
+      @for (product of products(); track product.id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  </section>
+}

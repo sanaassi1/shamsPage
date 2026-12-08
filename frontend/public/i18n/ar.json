@@ -23,6 +23,9 @@
     "hero": {
       "fallbackHeadline": "شمس للطباعة",
       "fallbackCta": "تصفح الفئات"
+    },
+    "featured": {
+      "title": "أعمالنا"
     }
   },
   "categories": {

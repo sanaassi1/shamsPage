@@ -23,6 +23,9 @@
     "hero": {
       "fallbackHeadline": "SHAMS Printing",
       "fallbackCta": "Browse Categories"
+    },
+    "featured": {
+      "title": "Our Work"
     }
   },
   "categories": {
