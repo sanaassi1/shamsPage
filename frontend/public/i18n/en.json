@@ -49,7 +49,9 @@
   "admin": {
     "common": {
       "confirm": "Confirm",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "uploading": "Uploading...",
+      "chooseImage": "Choose image"
     }
   }
 }

@@ -1,0 +1,21 @@
+<div class="image-upload-field">
+  @if (previewUrl() || currentImageUrl()) {
+    <img class="image-upload-field__preview" [src]="(previewUrl() ?? currentImageUrl())!" alt="" />
+  } @else {
+    <div class="image-upload-field__preview media-placeholder" aria-hidden="true"></div>
+  }
+
+  <label class="image-upload-field__label">
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      [disabled]="uploading()"
+      (change)="onFileChange($event)"
+    />
+    <span>{{ (uploading() ? 'admin.common.uploading' : 'admin.common.chooseImage') | translate }}</span>
+  </label>
+
+  @if (errorMessage()) {
+    <p class="image-upload-field__error" role="alert">{{ errorMessage() }}</p>
+  }
+</div>
