@@ -76,6 +76,105 @@ class ProductServiceTest {
     }
 
     @Test
+    void update_withValidCategory_savesAllFieldsAndReturnsUpdatedDto() {
+        UUID productId = UUID.randomUUID();
+        UUID oldCategoryId = UUID.randomUUID();
+        UUID newCategoryId = UUID.randomUUID();
+        Category oldCategory = Category.builder().id(oldCategoryId).build();
+        Category newCategory = Category.builder().id(newCategoryId).nameEn("New Cat").build();
+        Product product = Product.builder().id(productId).category(oldCategory).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(categoryRepository.findById(newCategoryId)).thenReturn(Optional.of(newCategory));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
+
+        ProductUpsertRequest request = new ProductUpsertRequest();
+        request.setCategoryId(newCategoryId);
+        request.setNameAr("منتج محدث");
+        request.setNameEn("Updated Product");
+        request.setDescriptionAr("وصف");
+        request.setDescriptionEn("Description");
+
+        ProductAdminDto result = service.update(productId, request);
+
+        assertThat(result.categoryId()).isEqualTo(newCategoryId);
+        assertThat(result.nameEn()).isEqualTo("Updated Product");
+        assertThat(result.descriptionEn()).isEqualTo("Description");
+        assertThat(product.getCategory()).isEqualTo(newCategory);
+    }
+
+    @Test
+    void update_withUnknownCategoryId_throwsIllegalArgument() {
+        UUID productId = UUID.randomUUID();
+        UUID unknownCategoryId = UUID.randomUUID();
+        Product product = Product.builder().id(productId).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(categoryRepository.findById(unknownCategoryId)).thenReturn(Optional.empty());
+
+        ProductUpsertRequest request = new ProductUpsertRequest();
+        request.setCategoryId(unknownCategoryId);
+        request.setNameAr("منتج");
+        request.setNameEn("Product");
+
+        assertThatThrownBy(() -> service.update(productId, request)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void setStatus_updatesActiveFlagAndReturnsUpdatedDto() {
+        UUID productId = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
+        Category category = Category.builder().id(categoryId).nameEn("Cat").build();
+        Product product = Product.builder().id(productId).isActive(true).category(category).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
+
+        ProductAdminDto result = service.setStatus(productId, false);
+
+        assertThat(result.isActive()).isFalse();
+        assertThat(product.isActive()).isFalse();
+    }
+
+    @Test
+    void setFeatured_updatesFeaturedFlagAndReturnsUpdatedDto() {
+        UUID productId = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
+        Category category = Category.builder().id(categoryId).nameEn("Cat").build();
+        Product product = Product.builder().id(productId).isFeatured(false).category(category).build();
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAsc(productId)).thenReturn(List.of());
+
+        ProductAdminDto result = service.setFeatured(productId, true);
+
+        assertThat(result.isFeatured()).isTrue();
+        assertThat(product.isFeatured()).isTrue();
+    }
+
+    @Test
+    void reorder_updatesDisplayOrderForEachItem() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        Product productA = Product.builder().id(a).displayOrder(0).build();
+        Product productB = Product.builder().id(b).displayOrder(1).build();
+        when(productRepository.findById(a)).thenReturn(Optional.of(productA));
+        when(productRepository.findById(b)).thenReturn(Optional.of(productB));
+
+        ReorderItem itemA = new ReorderItem();
+        itemA.setId(a);
+        itemA.setDisplayOrder(5);
+        ReorderItem itemB = new ReorderItem();
+        itemB.setId(b);
+        itemB.setDisplayOrder(6);
+
+        service.reorder(List.of(itemA, itemB));
+
+        assertThat(productA.getDisplayOrder()).isEqualTo(5);
+        assertThat(productB.getDisplayOrder()).isEqualTo(6);
+        verify(productRepository, times(2)).save(any(Product.class));
+    }
+
+    @Test
     void listByCategoryPublic_throwsWhenCategoryMissingOrInactive() {
         UUID categoryId = UUID.randomUUID();
         when(categoryRepository.findByIdAndIsActiveTrue(categoryId)).thenReturn(Optional.empty());
