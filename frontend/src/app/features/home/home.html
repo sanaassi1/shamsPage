@@ -1,3 +1,15 @@
-<section class="container">
-  <h1>{{ 'home.title' | translate }}</h1>
-</section>
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('error') {
+    <app-error-state></app-error-state>
+  }
+  @case ('ready') {
+    <app-hero-section [settings]="settings()!"></app-hero-section>
+    <app-about-section [settings]="settings()!"></app-about-section>
+    <app-featured-products-section [products]="featuredProducts()"></app-featured-products-section>
+    <app-why-choose-us-section [settings]="settings()!"></app-why-choose-us-section>
+    <app-contact-section [settings]="settings()!"></app-contact-section>
+  }
+}
