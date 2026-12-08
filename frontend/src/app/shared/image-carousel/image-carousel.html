@@ -1,0 +1,46 @@
+@if (images().length === 0) {
+  <app-empty-state></app-empty-state>
+} @else if (images().length === 1) {
+  <img class="image-carousel__single" [src]="images()[0]" [alt]="altText()" />
+} @else {
+  <div
+    class="image-carousel"
+    role="group"
+    aria-roledescription="carousel"
+    [attr.aria-label]="altText()"
+    tabindex="0"
+    (keydown)="onKeydown($event)"
+  >
+    <button
+      type="button"
+      class="image-carousel__arrow image-carousel__arrow--prev"
+      [disabled]="currentIndex() === 0"
+      (click)="previous()"
+      aria-label="Previous image"
+    >
+      ‹
+    </button>
+
+    <div class="image-carousel__track">
+      @for (image of images(); track image; let i = $index) {
+        <img
+          #slide
+          class="image-carousel__slide"
+          [src]="image"
+          [alt]="altText() + ' ' + (i + 1) + '/' + images().length"
+          loading="lazy"
+        />
+      }
+    </div>
+
+    <button
+      type="button"
+      class="image-carousel__arrow image-carousel__arrow--next"
+      [disabled]="currentIndex() === images().length - 1"
+      (click)="next()"
+      aria-label="Next image"
+    >
+      ›
+    </button>
+  </div>
+}
