@@ -1,0 +1,29 @@
+<article class="product-card">
+  @if (product().mainImageUrl) {
+    <img
+      class="product-card__image"
+      [src]="product().mainImageUrl!"
+      [alt]="(product().nameAr | localized: product().nameEn : languageService.currentLanguage()) ?? ''"
+      loading="lazy"
+    />
+  } @else {
+    <div
+      class="product-card__image media-placeholder"
+      [attr.aria-label]="product().nameAr | localized: product().nameEn : languageService.currentLanguage()"
+    ></div>
+  }
+
+  <h3 class="product-card__name">
+    {{ product().nameAr | localized: product().nameEn : languageService.currentLanguage() }}
+  </h3>
+
+  @if (product().descriptionAr | localized: product().descriptionEn : languageService.currentLanguage()) {
+    <p class="product-card__description">
+      {{ product().descriptionAr | localized: product().descriptionEn : languageService.currentLanguage() }}
+    </p>
+  }
+
+  <a class="product-card__link" [routerLink]="['/products', product().id]">
+    {{ 'common.viewDetails' | translate }}
+  </a>
+</article>

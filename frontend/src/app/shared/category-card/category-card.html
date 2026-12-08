@@ -1,0 +1,19 @@
+<a class="category-card" [routerLink]="['/categories', category().id]">
+  @if (category().imageUrl) {
+    <img
+      class="category-card__image"
+      [src]="category().imageUrl!"
+      [alt]="(category().nameAr | localized: category().nameEn : languageService.currentLanguage()) ?? ''"
+      loading="lazy"
+    />
+  } @else {
+    <div
+      class="category-card__image media-placeholder"
+      [attr.aria-label]="category().nameAr | localized: category().nameEn : languageService.currentLanguage()"
+    ></div>
+  }
+
+  <span class="category-card__name">
+    {{ category().nameAr | localized: category().nameEn : languageService.currentLanguage() }}
+  </span>
+</a>

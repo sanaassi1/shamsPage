@@ -73,3 +73,10 @@ a {
   margin-inline: auto;
   padding-inline: var(--space-4);
 }
+
+.media-placeholder {
+  display: block;
+  width: 100%;
+  background-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
