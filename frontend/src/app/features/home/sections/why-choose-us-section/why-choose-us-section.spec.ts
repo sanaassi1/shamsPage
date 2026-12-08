@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -6,6 +7,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { WhyChooseUsSection } from './why-choose-us-section';
 import { SiteSettings } from '../../../../core/models/site-settings.model';
+import { Icon } from '../../../../shared/icon/icon';
 
 const baseSettings: SiteSettings = {
   heroHeadlineAr: null,
@@ -77,7 +79,11 @@ describe('WhyChooseUsSection', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Quality');
     expect(el.textContent).toContain('Speed');
-    expect(el.querySelectorAll('app-icon').length).toBe(2);
+
+    const icons = fixture.debugElement.queryAll(By.directive(Icon));
+    expect(icons.length).toBe(2);
+    expect(icons[0].componentInstance.name()).toBe('quality'); // item 0: iconKey 'QUALITY'
+    expect(icons[1].componentInstance.name()).toBe('speed'); // item 1: iconKey 'SPEED'
   });
 
   it('renders nothing when there are no items', async () => {
