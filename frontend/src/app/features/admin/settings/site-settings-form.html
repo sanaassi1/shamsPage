@@ -93,10 +93,20 @@
               <label class="site-settings-form__field">
                 <span>{{ 'admin.settings.whyItemTitleAr' | translate }}</span>
                 <input type="text" formControlName="titleAr" dir="rtl" />
+                @if (whyItemFieldError($index, 'titleAr')) {
+                  <span class="site-settings-form__field-error">{{ whyItemFieldError($index, 'titleAr') }}</span>
+                } @else if (itemGroup.controls.titleAr.touched && itemGroup.controls.titleAr.invalid) {
+                  <span class="site-settings-form__field-error">{{ 'admin.settings.whyItemTitleRequired' | translate }}</span>
+                }
               </label>
               <label class="site-settings-form__field">
                 <span>{{ 'admin.settings.whyItemTitleEn' | translate }}</span>
                 <input type="text" formControlName="titleEn" />
+                @if (whyItemFieldError($index, 'titleEn')) {
+                  <span class="site-settings-form__field-error">{{ whyItemFieldError($index, 'titleEn') }}</span>
+                } @else if (itemGroup.controls.titleEn.touched && itemGroup.controls.titleEn.invalid) {
+                  <span class="site-settings-form__field-error">{{ 'admin.settings.whyItemTitleRequired' | translate }}</span>
+                }
               </label>
               <label class="site-settings-form__field">
                 <span>{{ 'admin.settings.whyItemDescriptionAr' | translate }}</span>
@@ -124,21 +134,27 @@
           <label class="site-settings-form__field">
             <span>{{ 'admin.settings.whatsapp' | translate }}</span>
             <input type="text" formControlName="whatsappNumber" />
-            @if (form.controls.whatsappNumber.touched && form.controls.whatsappNumber.invalid) {
+            @if (fieldErrors()['whatsappNumber']) {
+              <span class="site-settings-form__field-error">{{ fieldErrors()['whatsappNumber'] }}</span>
+            } @else if (form.controls.whatsappNumber.touched && form.controls.whatsappNumber.invalid) {
               <span class="site-settings-form__field-error">{{ 'admin.settings.phoneInvalid' | translate }}</span>
             }
           </label>
           <label class="site-settings-form__field">
             <span>{{ 'admin.settings.instagram' | translate }}</span>
             <input type="text" formControlName="instagramUrl" />
-            @if (form.controls.instagramUrl.touched && form.controls.instagramUrl.invalid) {
+            @if (fieldErrors()['instagramUrl']) {
+              <span class="site-settings-form__field-error">{{ fieldErrors()['instagramUrl'] }}</span>
+            } @else if (form.controls.instagramUrl.touched && form.controls.instagramUrl.invalid) {
               <span class="site-settings-form__field-error">{{ 'admin.settings.urlInvalid' | translate }}</span>
             }
           </label>
           <label class="site-settings-form__field">
             <span>{{ 'admin.settings.facebook' | translate }}</span>
             <input type="text" formControlName="facebookUrl" />
-            @if (form.controls.facebookUrl.touched && form.controls.facebookUrl.invalid) {
+            @if (fieldErrors()['facebookUrl']) {
+              <span class="site-settings-form__field-error">{{ fieldErrors()['facebookUrl'] }}</span>
+            } @else if (form.controls.facebookUrl.touched && form.controls.facebookUrl.invalid) {
               <span class="site-settings-form__field-error">{{ 'admin.settings.urlInvalid' | translate }}</span>
             }
           </label>
@@ -153,7 +169,9 @@
           <label class="site-settings-form__field">
             <span>{{ 'admin.settings.googleMapsUrl' | translate }}</span>
             <input type="text" formControlName="googleMapsUrl" />
-            @if (form.controls.googleMapsUrl.touched && form.controls.googleMapsUrl.invalid) {
+            @if (fieldErrors()['googleMapsUrl']) {
+              <span class="site-settings-form__field-error">{{ fieldErrors()['googleMapsUrl'] }}</span>
+            } @else if (form.controls.googleMapsUrl.touched && form.controls.googleMapsUrl.invalid) {
               <span class="site-settings-form__field-error">{{ 'admin.settings.urlInvalid' | translate }}</span>
             }
           </label>

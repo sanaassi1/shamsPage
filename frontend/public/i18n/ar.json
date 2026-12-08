@@ -171,6 +171,7 @@
       "whyIcon": "الأيقونة",
       "whyItemTitleAr": "العنوان (عربي)",
       "whyItemTitleEn": "العنوان (إنجليزي)",
+      "whyItemTitleRequired": "هذا العنوان مطلوب.",
       "whyItemDescriptionAr": "الوصف (عربي)",
       "whyItemDescriptionEn": "الوصف (إنجليزي)",
       "contact": "بيانات الاتصال",

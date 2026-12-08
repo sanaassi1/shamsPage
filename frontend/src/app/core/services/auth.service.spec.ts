@@ -99,4 +99,12 @@ describe('AuthService', () => {
     expect(service.getToken()).toBeNull();
     expect(service.username()).toBeNull();
   });
+
+  it('does not call the backend when logging out with no token present', () => {
+    service.logout();
+
+    expect(service.isAuthenticated()).toBe(false);
+    expect(service.getToken()).toBeNull();
+    httpMock.expectNone(`${environment.apiBaseUrl}/auth/logout`);
+  });
 });

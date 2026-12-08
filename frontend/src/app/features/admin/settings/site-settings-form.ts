@@ -138,6 +138,11 @@ export class SiteSettingsForm {
     return this.form.controls.whyChooseUsItems;
   }
 
+  /** Backend validation message for a why-choose-us item's titleAr/titleEn, if any. */
+  whyItemFieldError(index: number, property: 'titleAr' | 'titleEn'): string | undefined {
+    return this.fieldErrors()[`whyChooseUsItems[${index}].${property}`];
+  }
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -268,15 +273,45 @@ export class SiteSettingsForm {
     });
   }
 
+  // Field names the template actually renders a `site-settings-form__field-error` span for.
+  // Keep in sync with site-settings-form.html. Spring names nested FormArray item fields as
+  // `whyChooseUsItems[<index>].<property>` (from MethodArgumentNotValidException's
+  // BindingResult), which is why that case needs a pattern rather than a literal set.
+  private static readonly RENDERED_SIMPLE_FIELDS = new Set([
+    'phone',
+    'whatsappNumber',
+    'instagramUrl',
+    'facebookUrl',
+    'googleMapsUrl',
+  ]);
+  private static readonly RENDERED_WHY_ITEM_FIELD = /^whyChooseUsItems\[\d+\]\.(titleAr|titleEn)$/;
+
+  private hasRenderTarget(field: string): boolean {
+    return (
+      SiteSettingsForm.RENDERED_SIMPLE_FIELDS.has(field) ||
+      SiteSettingsForm.RENDERED_WHY_ITEM_FIELD.test(field)
+    );
+  }
+
   private handleSaveError(err: unknown): void {
     this.saving.set(false);
     const apiError = (err as { error?: ApiError })?.error;
     if (apiError?.code === 'VALIDATION_FAILED') {
       const map: Record<string, string> = {};
+      let hasRenderedField = false;
       for (const fieldError of apiError.fieldErrors) {
         map[fieldError.field] = fieldError.message;
+        if (this.hasRenderTarget(fieldError.field)) {
+          hasRenderedField = true;
+        }
       }
       this.fieldErrors.set(map);
+      // Still populate fieldErrors above for whichever fields do have a rendering target —
+      // but if NONE of the returned fields are ever displayed anywhere in the template, the
+      // failure would otherwise be completely silent, so surface the generic banner too.
+      if (!hasRenderedField) {
+        this.errorKey.set('admin.common.unexpectedError');
+      }
       return;
     }
     this.errorKey.set('admin.common.unexpectedError');

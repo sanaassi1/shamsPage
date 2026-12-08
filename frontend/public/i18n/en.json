@@ -171,6 +171,7 @@
       "whyIcon": "Icon",
       "whyItemTitleAr": "Title (Arabic)",
       "whyItemTitleEn": "Title (English)",
+      "whyItemTitleRequired": "This title is required.",
       "whyItemDescriptionAr": "Description (Arabic)",
       "whyItemDescriptionEn": "Description (English)",
       "contact": "Contact Details",

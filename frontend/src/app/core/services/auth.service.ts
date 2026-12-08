@@ -34,12 +34,25 @@ export class AuthService {
   }
 
   logout(): void {
-    // Stateless JWT on the backend — nothing to invalidate server-side. Call it anyway
-    // for API completeness/symmetry; never let a failed call block clearing local state.
-    this.http.post(`${environment.apiBaseUrl}/auth/logout`, {}).subscribe({ error: () => {} });
+    // Clear local state FIRST, before issuing the network call. The backend requires auth
+    // for POST /auth/logout, so if this ever fires without a valid token the server replies
+    // 401 — if that happened while local state was still intact it could feed straight back
+    // into the auth-error interceptor's 401 handling and call logout() again. Clearing state
+    // up front means a second entry here finds no token and takes the early return below, so
+    // there's no path back to another HTTP call no matter what re-triggers this method.
+    const hadToken = this._token() !== null;
     this._token.set(null);
     this._username.set(null);
     this._expiresAt.set(null);
+
+    if (!hadToken) {
+      // Nothing to invalidate server-side, and no token to send — skip the call entirely.
+      return;
+    }
+
+    // Best-effort notification; a failed logout call isn't actionable from the client's
+    // perspective since local state is already cleared regardless of the outcome.
+    this.http.post(`${environment.apiBaseUrl}/auth/logout`, {}).subscribe({ error: () => {} });
   }
 
   getToken(): string | null {

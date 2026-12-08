@@ -108,6 +108,94 @@ describe('SiteSettingsForm', () => {
     ).toBeTruthy();
   });
 
+  it('shows a visible error message when a validation error targets a field with no dedicated error span', async () => {
+    await setup();
+    fixture.componentInstance.submit();
+
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/admin/site-settings`);
+    req.flush(
+      {
+        timestamp: '2026-01-01T00:00:00Z',
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        message: 'Validation failed',
+        fieldErrors: [{ field: 'aboutTextEn', message: 'Too long' }],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+
+    // aboutTextEn has no dedicated error span in the template, so the generic banner must
+    // surface instead — otherwise the failure would be completely silent.
+    expect(fixture.componentInstance.fieldErrors()['aboutTextEn']).toBe('Too long');
+    expect(fixture.componentInstance.errorKey()).toBe('admin.common.unexpectedError');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.site-settings-form__error'),
+    ).toBeTruthy();
+  });
+
+  it('does not show the generic banner when the validation error targets a rendered field', async () => {
+    await setup();
+    fixture.componentInstance.submit();
+
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/admin/site-settings`);
+    req.flush(
+      {
+        timestamp: '2026-01-01T00:00:00Z',
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        message: 'Validation failed',
+        fieldErrors: [{ field: 'instagramUrl', message: 'Must be a valid URL' }],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.errorKey()).toBeNull();
+    const errorSpans = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '.site-settings-form__field-error',
+    );
+    expect(Array.from(errorSpans).some((el) => el.textContent === 'Must be a valid URL')).toBe(true);
+  });
+
+  it('shows an error message when a why-choose-us title field is touched and empty', async () => {
+    await setup();
+    const titleControl = fixture.componentInstance.whyChooseUsItemsArray.at(0).controls.titleEn;
+    titleControl.setValue('');
+    titleControl.markAsTouched();
+    fixture.detectChanges();
+
+    expect(titleControl.invalid).toBe(true);
+    const errorSpans = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.site-settings-form__field-error'),
+    );
+    expect(errorSpans.length).toBeGreaterThan(0);
+  });
+
+  it('renders a backend validation error for a why-choose-us item title field', async () => {
+    await setup();
+    fixture.componentInstance.submit();
+
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/admin/site-settings`);
+    req.flush(
+      {
+        timestamp: '2026-01-01T00:00:00Z',
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        message: 'Validation failed',
+        fieldErrors: [{ field: 'whyChooseUsItems[0].titleAr', message: 'Title required' }],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.errorKey()).toBeNull();
+    const errorSpans = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '.site-settings-form__field-error',
+    );
+    expect(Array.from(errorSpans).some((el) => el.textContent === 'Title required')).toBe(true);
+  });
+
   it('uploads the hero image', async () => {
     await setup();
 
