@@ -59,14 +59,19 @@ describe('Categories', () => {
   it('shows an empty state when there are no categories', async () => {
     fixture = TestBed.createComponent(Categories);
     fixture.detectChanges();
-    flushTranslations(httpMock);
+
+    httpMock.match((req) => req.url.includes('/i18n/')).forEach((req) =>
+      req.flush({ categories: { empty: 'No categories have been added yet.' } }),
+    );
 
     httpMock.expectOne(`${environment.apiBaseUrl}/categories`).flush([]);
 
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('.empty-state')).toBeTruthy();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.empty-state')).toBeTruthy();
+    expect(el.textContent).toContain('No categories have been added yet.');
   });
 
   it('shows an error state when the request fails', async () => {
