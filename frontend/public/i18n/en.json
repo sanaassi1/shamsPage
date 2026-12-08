@@ -51,7 +51,18 @@
       "confirm": "Confirm",
       "cancel": "Cancel",
       "uploading": "Uploading...",
-      "chooseImage": "Choose image"
+      "chooseImage": "Choose image",
+      "unexpectedError": "Something went wrong. Please try again."
+    },
+    "login": {
+      "title": "Admin Login",
+      "username": "Username",
+      "password": "Password",
+      "usernameRequired": "Username is required.",
+      "passwordRequired": "Password is required.",
+      "invalidCredentials": "Invalid username or password.",
+      "submit": "Log In",
+      "submitting": "Logging in..."
     }
   }
 }

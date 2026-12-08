@@ -1,0 +1,29 @@
+<div class="admin-login">
+  <form class="admin-login__form" [formGroup]="form" (ngSubmit)="submit()">
+    <h1>{{ 'admin.login.title' | translate }}</h1>
+
+    <label class="admin-login__field">
+      <span>{{ 'admin.login.username' | translate }}</span>
+      <input type="text" formControlName="username" autocomplete="username" />
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <span class="admin-login__field-error">{{ 'admin.login.usernameRequired' | translate }}</span>
+      }
+    </label>
+
+    <label class="admin-login__field">
+      <span>{{ 'admin.login.password' | translate }}</span>
+      <input type="password" formControlName="password" autocomplete="current-password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="admin-login__field-error">{{ 'admin.login.passwordRequired' | translate }}</span>
+      }
+    </label>
+
+    @if (errorKey()) {
+      <p class="admin-login__error" role="alert">{{ errorKey()! | translate }}</p>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+      {{ (submitting() ? 'admin.login.submitting' : 'admin.login.submit') | translate }}
+    </button>
+  </form>
+</div>

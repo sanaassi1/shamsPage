@@ -51,7 +51,18 @@
       "confirm": "تأكيد",
       "cancel": "إلغاء",
       "uploading": "جارٍ الرفع...",
-      "chooseImage": "اختر صورة"
+      "chooseImage": "اختر صورة",
+      "unexpectedError": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "login": {
+      "title": "تسجيل دخول المسؤول",
+      "username": "اسم المستخدم",
+      "password": "كلمة المرور",
+      "usernameRequired": "اسم المستخدم مطلوب.",
+      "passwordRequired": "كلمة المرور مطلوبة.",
+      "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+      "submit": "تسجيل الدخول",
+      "submitting": "جارٍ تسجيل الدخول..."
     }
   }
 }
