@@ -1,0 +1,41 @@
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('error') {
+    <app-error-state></app-error-state>
+  }
+  @case ('ready') {
+    <section class="featured-products">
+      <h1>{{ 'admin.featured.title' | translate }}</h1>
+      <p class="featured-products__hint">{{ 'admin.featured.hint' | translate }}</p>
+
+      @if (actionErrorKey()) {
+        <p class="featured-products__error" role="alert">{{ actionErrorKey()! | translate }}</p>
+      }
+
+      @if (activeProducts().length === 0) {
+        <app-empty-state [message]="'admin.featured.empty' | translate"></app-empty-state>
+      } @else {
+        <ul class="featured-products__list">
+          @for (product of activeProducts(); track product.id) {
+            <li class="featured-products__item">
+              <span>
+                {{ product.nameAr | localized: product.nameEn : languageService.currentLanguage() }}
+              </span>
+              <span class="featured-products__category">{{ product.categoryNameEn }}</span>
+              <label class="featured-products__toggle">
+                <input
+                  type="checkbox"
+                  [checked]="product.isFeatured"
+                  (change)="toggleFeatured(product)"
+                />
+                {{ 'admin.featured.toggleLabel' | translate }}
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}

@@ -143,6 +143,12 @@
       "mainImage": "Main image",
       "setMain": "Set as main",
       "deleteImageConfirm": "Delete this image? This cannot be undone."
+    },
+    "featured": {
+      "title": "Our Work",
+      "hint": "Only active products can be featured on the homepage.",
+      "empty": "No active products yet.",
+      "toggleLabel": "Featured"
     }
   }
 }
