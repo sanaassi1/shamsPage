@@ -1,0 +1,70 @@
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('notFound') {
+    <p role="alert">{{ 'admin.categories.notFound' | translate }}</p>
+  }
+  @case ('ready') {
+    <section class="category-form">
+      <h1>{{ (categoryId() ? 'admin.categories.editTitle' : 'admin.categories.addTitle') | translate }}</h1>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label class="category-form__field">
+          <span>{{ 'admin.categories.nameAr' | translate }}</span>
+          <input type="text" formControlName="nameAr" dir="rtl" />
+          @if (fieldErrors()['nameAr']) {
+            <span class="category-form__field-error">{{ fieldErrors()['nameAr'] }}</span>
+          } @else if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+            <span class="category-form__field-error">{{ 'admin.categories.nameRequired' | translate }}</span>
+          }
+        </label>
+
+        <label class="category-form__field">
+          <span>{{ 'admin.categories.nameEn' | translate }}</span>
+          <input type="text" formControlName="nameEn" />
+          @if (fieldErrors()['nameEn']) {
+            <span class="category-form__field-error">{{ fieldErrors()['nameEn'] }}</span>
+          } @else if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+            <span class="category-form__field-error">{{ 'admin.categories.nameRequired' | translate }}</span>
+          }
+        </label>
+
+        <label class="category-form__field">
+          <span>{{ 'admin.categories.descriptionAr' | translate }}</span>
+          <textarea formControlName="descriptionAr" dir="rtl"></textarea>
+        </label>
+
+        <label class="category-form__field">
+          <span>{{ 'admin.categories.descriptionEn' | translate }}</span>
+          <textarea formControlName="descriptionEn"></textarea>
+        </label>
+
+        @if (errorKey()) {
+          <p class="category-form__error" role="alert">{{ errorKey()! | translate }}</p>
+        }
+        @if (saveSuccess()) {
+          <p class="category-form__success">{{ 'admin.common.saved' | translate }}</p>
+        }
+
+        <button type="submit" [disabled]="saving()">
+          {{ (saving() ? 'admin.common.saving' : 'admin.common.save') | translate }}
+        </button>
+      </form>
+
+      @if (categoryId()) {
+        <div class="category-form__image">
+          <h2>{{ 'admin.categories.image' | translate }}</h2>
+          <app-image-upload-field
+            [currentImageUrl]="category()?.imageUrl ?? null"
+            [uploading]="imageUploading()"
+            [errorMessage]="imageErrorKey() ? (imageErrorKey()! | translate) : null"
+            (fileSelected)="onImageSelected($event)"
+          ></app-image-upload-field>
+        </div>
+      }
+
+      <a routerLink="/admin/categories">{{ 'admin.common.backToList' | translate }}</a>
+    </section>
+  }
+}

@@ -58,7 +58,11 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "edit": "Edit",
-      "delete": "Delete"
+      "delete": "Delete",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved.",
+      "backToList": "Back to list"
     },
     "categories": {
       "title": "Categories",
@@ -68,7 +72,16 @@
       "columnStatus": "Status",
       "columnActions": "Actions",
       "deleteConfirm": "Delete this category? This cannot be undone.",
-      "deleteConflict": "This category still has products assigned to it and cannot be deleted."
+      "deleteConflict": "This category still has products assigned to it and cannot be deleted.",
+      "editTitle": "Edit Category",
+      "addTitle": "Add Category",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "descriptionAr": "Description (Arabic)",
+      "descriptionEn": "Description (English)",
+      "nameRequired": "This name is required.",
+      "image": "Category Image",
+      "notFound": "This category could not be found."
     },
     "login": {
       "title": "Admin Login",
