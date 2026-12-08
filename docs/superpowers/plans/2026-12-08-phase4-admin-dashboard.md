@@ -3349,8 +3349,12 @@ describe('CategoryList', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
-    HTMLDialogElement.prototype.close = vi.fn();
+    // vi.fn()'s Mock type includes a construct signature not structurally assignable to
+    // HTMLDialogElement's plain-method prototype members under this project's TS/vitest
+    // versions — cast through `unknown`, as established in Task 4. Runtime behavior (the
+    // spy still intercepts the real call) is unaffected.
+    HTMLDialogElement.prototype.showModal = vi.fn() as unknown as () => void;
+    HTMLDialogElement.prototype.close = vi.fn() as unknown as (returnValue?: string) => void;
   });
 
   async function setup(categories: CategoryAdmin[]): Promise<void> {
@@ -4443,8 +4447,12 @@ describe('ProductList', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
-    HTMLDialogElement.prototype.close = vi.fn();
+    // vi.fn()'s Mock type includes a construct signature not structurally assignable to
+    // HTMLDialogElement's plain-method prototype members under this project's TS/vitest
+    // versions — cast through `unknown`, as established in Task 4. Runtime behavior (the
+    // spy still intercepts the real call) is unaffected.
+    HTMLDialogElement.prototype.showModal = vi.fn() as unknown as () => void;
+    HTMLDialogElement.prototype.close = vi.fn() as unknown as (returnValue?: string) => void;
   });
 
   async function setup(products: ProductAdmin[]): Promise<void> {
@@ -5458,8 +5466,12 @@ describe('ProductImageManager', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(async () => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
-    HTMLDialogElement.prototype.close = vi.fn();
+    // vi.fn()'s Mock type includes a construct signature not structurally assignable to
+    // HTMLDialogElement's plain-method prototype members under this project's TS/vitest
+    // versions — cast through `unknown`, as established in Task 4. Runtime behavior (the
+    // spy still intercepts the real call) is unaffected.
+    HTMLDialogElement.prototype.showModal = vi.fn() as unknown as () => void;
+    HTMLDialogElement.prototype.close = vi.fn() as unknown as (returnValue?: string) => void;
 
     await TestBed.configureTestingModule({
       imports: [ProductImageManager],
