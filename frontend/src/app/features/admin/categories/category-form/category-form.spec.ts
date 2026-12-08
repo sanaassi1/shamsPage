@@ -30,6 +30,14 @@ const existing: CategoryAdmin = {
 describe('CategoryForm', () => {
   let httpMock: HttpTestingController;
 
+  beforeEach(() => {
+    // vi.fn()'s Mock type includes a construct signature not structurally assignable to
+    // HTMLDialogElement's plain-method prototype members under this project's TS/vitest
+    // versions — cast through `unknown`, as established in Task 4 of the Phase 4 plan.
+    HTMLDialogElement.prototype.showModal = vi.fn() as unknown as () => void;
+    HTMLDialogElement.prototype.close = vi.fn() as unknown as (returnValue?: string) => void;
+  });
+
   async function setup(categoryId: string | null): Promise<ComponentFixture<CategoryForm>> {
     await TestBed.configureTestingModule({
       imports: [CategoryForm],
@@ -164,5 +172,52 @@ describe('CategoryForm', () => {
 
     await fixture.whenStable();
     expect(fixture.componentInstance.category()?.imageUrl).toBe('https://example.com/new.jpg');
+  });
+
+  it('does not show a remove-image button when the category has no image', async () => {
+    const fixture = await setup('c1');
+    httpMock.expectOne(`${environment.apiBaseUrl}/admin/categories/c1`).flush(existing);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.category-form__remove-image'),
+    ).toBeNull();
+  });
+
+  it('removes the category image after confirmation', async () => {
+    const fixture = await setup('c1');
+    httpMock
+      .expectOne(`${environment.apiBaseUrl}/admin/categories/c1`)
+      .flush({ ...existing, imageUrl: 'https://example.com/photo.jpg' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    fixture.componentInstance.removeImage();
+
+    httpMock
+      .expectOne(`${environment.apiBaseUrl}/admin/categories/c1/image`)
+      .flush({ ...existing, imageUrl: null });
+
+    await fixture.whenStable();
+    expect(fixture.componentInstance.category()?.imageUrl).toBeNull();
+  });
+
+  it('shows an error when removing the image fails', async () => {
+    const fixture = await setup('c1');
+    httpMock
+      .expectOne(`${environment.apiBaseUrl}/admin/categories/c1`)
+      .flush({ ...existing, imageUrl: 'https://example.com/photo.jpg' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    fixture.componentInstance.removeImage();
+
+    httpMock
+      .expectOne(`${environment.apiBaseUrl}/admin/categories/c1/image`)
+      .flush('error', { status: 500, statusText: 'Server Error' });
+
+    await fixture.whenStable();
+    expect(fixture.componentInstance.imageErrorKey()).toBe('admin.common.unexpectedError');
   });
 });

@@ -81,7 +81,9 @@
       "descriptionEn": "Description (English)",
       "nameRequired": "This name is required.",
       "image": "Category Image",
-      "notFound": "This category could not be found."
+      "notFound": "This category could not be found.",
+      "removeImage": "Remove image",
+      "removeImageConfirm": "Remove this category's image? This cannot be undone."
     },
     "login": {
       "title": "Admin Login",

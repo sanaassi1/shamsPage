@@ -15,6 +15,7 @@ import { CategoryAdminService } from '../../../../core/services/admin/category-a
 import { ApiError } from '../../../../core/models/api-error.model';
 import { LoadingIndicator } from '../../../../shared/ui/loading-indicator/loading-indicator';
 import { ImageUploadField } from '../../../../shared/admin/image-upload-field/image-upload-field';
+import { ConfirmDialog } from '../../../../shared/admin/confirm-dialog/confirm-dialog';
 
 type CategoryFormStatus = 'loading' | 'ready' | 'notFound';
 
@@ -27,7 +28,7 @@ type CategoryFormGroup = FormGroup<{
 
 @Component({
   selector: 'app-category-form',
-  imports: [RouterLink, ReactiveFormsModule, TranslatePipe, LoadingIndicator, ImageUploadField],
+  imports: [RouterLink, ReactiveFormsModule, TranslatePipe, LoadingIndicator, ImageUploadField, ConfirmDialog],
   templateUrl: './category-form.html',
   styleUrl: './category-form.scss',
 })
@@ -130,6 +131,25 @@ export class CategoryForm {
     this.imageUploading.set(true);
     this.imageErrorKey.set(null);
     this.categoryService.uploadImage(id, file).subscribe({
+      next: (category) => {
+        this.category.set(category);
+        this.imageUploading.set(false);
+      },
+      error: () => {
+        this.imageUploading.set(false);
+        this.imageErrorKey.set('admin.common.unexpectedError');
+      },
+    });
+  }
+
+  removeImage(): void {
+    const id = this.categoryId();
+    if (!id) {
+      return;
+    }
+    this.imageUploading.set(true);
+    this.imageErrorKey.set(null);
+    this.categoryService.deleteImage(id).subscribe({
       next: (category) => {
         this.category.set(category);
         this.imageUploading.set(false);

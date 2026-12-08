@@ -61,10 +61,26 @@
             [errorMessage]="imageErrorKey() ? (imageErrorKey()! | translate) : null"
             (fileSelected)="onImageSelected($event)"
           ></app-image-upload-field>
+          @if (category()?.imageUrl) {
+            <button
+              type="button"
+              class="category-form__remove-image"
+              [disabled]="imageUploading()"
+              (click)="removeImageDialog.open()"
+            >
+              {{ 'admin.categories.removeImage' | translate }}
+            </button>
+          }
         </div>
       }
 
       <a routerLink="/admin/categories">{{ 'admin.common.backToList' | translate }}</a>
+
+      <app-confirm-dialog
+        #removeImageDialog
+        [message]="'admin.categories.removeImageConfirm' | translate"
+        (confirmed)="removeImage()"
+      ></app-confirm-dialog>
     </section>
   }
 }
