@@ -19,7 +19,11 @@
     "copyright": "© {{year}} شمس للطباعة. جميع الحقوق محفوظة."
   },
   "home": {
-    "title": "الرئيسية"
+    "title": "الرئيسية",
+    "hero": {
+      "fallbackHeadline": "شمس للطباعة",
+      "fallbackCta": "تصفح الفئات"
+    }
   },
   "categories": {
     "title": "الفئات"

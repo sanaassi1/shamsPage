@@ -19,7 +19,11 @@
     "copyright": "© {{year}} SHAMS Printing. All rights reserved."
   },
   "home": {
-    "title": "Home"
+    "title": "Home",
+    "hero": {
+      "fallbackHeadline": "SHAMS Printing",
+      "fallbackCta": "Browse Categories"
+    }
   },
   "categories": {
     "title": "Categories"

@@ -1,0 +1,43 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+  align-items: center;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hero__text h1 {
+  font-size: 2rem;
+  margin-block-end: var(--space-3);
+}
+
+.hero__text p {
+  color: var(--color-muted);
+  margin-block-end: var(--space-4);
+}
+
+.hero__cta {
+  display: inline-block;
+  background-color: var(--color-teal);
+  color: var(--color-white);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-brown);
+  }
+}
+
+.hero__image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}

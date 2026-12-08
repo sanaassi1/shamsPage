@@ -1,0 +1,29 @@
+<section class="hero container">
+  <div class="hero__text">
+    <h1>
+      {{
+        (settings().heroHeadlineAr | localized: settings().heroHeadlineEn : languageService.currentLanguage())
+          ?? ('home.hero.fallbackHeadline' | translate)
+      }}
+    </h1>
+
+    @if (settings().heroSubtitleAr | localized: settings().heroSubtitleEn : languageService.currentLanguage()) {
+      <p>
+        {{ settings().heroSubtitleAr | localized: settings().heroSubtitleEn : languageService.currentLanguage() }}
+      </p>
+    }
+
+    <a class="hero__cta" routerLink="/categories">
+      {{
+        (settings().heroCtaAr | localized: settings().heroCtaEn : languageService.currentLanguage())
+          ?? ('home.hero.fallbackCta' | translate)
+      }}
+    </a>
+  </div>
+
+  @if (settings().heroImageUrl) {
+    <img class="hero__image" [src]="settings().heroImageUrl!" alt="" loading="lazy" />
+  } @else {
+    <div class="hero__image media-placeholder" aria-hidden="true"></div>
+  }
+</section>
