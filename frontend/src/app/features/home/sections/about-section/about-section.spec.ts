@@ -70,4 +70,17 @@ describe('AboutSection', () => {
     expect(el.textContent).toContain('We print things well.');
     expect(el.querySelector('img.about__image')?.getAttribute('src')).toBe('https://example.com/about.jpg');
   });
+
+  it('renders meaningful alt text on the about image, not an empty string', async () => {
+    fixture.componentRef.setInput('settings', {
+      ...baseSettings,
+      aboutTextEn: 'We print things well.',
+      aboutImageUrl: 'https://example.com/about.jpg',
+    });
+    await fixture.whenStable();
+
+    const img = (fixture.nativeElement as HTMLElement).querySelector('img.about__image') as HTMLImageElement;
+    expect(img.alt).not.toBe('');
+    expect(img.alt).toBe('home.about.imageAlt');
+  });
 });

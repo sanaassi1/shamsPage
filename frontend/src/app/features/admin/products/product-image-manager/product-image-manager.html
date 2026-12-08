@@ -22,7 +22,7 @@
     <ul class="product-image-manager__grid">
       @for (image of images(); track image.id; let i = $index) {
         <li class="product-image-manager__item">
-          <img [src]="image.imageUrl" alt="" />
+          <img [src]="image.imageUrl" [alt]="'admin.products.imageAlt' | translate: { position: i + 1 }" />
           @if (image.isMain) {
             <span class="product-image-manager__main-badge">{{ 'admin.products.mainImage' | translate }}</span>
           } @else {

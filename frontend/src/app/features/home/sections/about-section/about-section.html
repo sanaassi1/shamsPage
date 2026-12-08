@@ -1,7 +1,7 @@
 @if (hasContent()) {
   <section id="about" class="about container">
     @if (settings().aboutImageUrl) {
-      <img class="about__image" [src]="settings().aboutImageUrl!" alt="" loading="lazy" />
+      <img class="about__image" [src]="settings().aboutImageUrl!" [alt]="'home.about.imageAlt' | translate" loading="lazy" />
     } @else {
       <div class="about__image media-placeholder" aria-hidden="true"></div>
     }

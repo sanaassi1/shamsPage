@@ -26,6 +26,9 @@
       "fallbackHeadline": "شمس للطباعة",
       "fallbackCta": "تصفح الفئات"
     },
+    "about": {
+      "imageAlt": "عن شمس للطباعة"
+    },
     "featured": {
       "title": "أعمالنا"
     },
@@ -144,7 +147,8 @@
       "noImages": "لم يتم رفع أي صور حتى الآن.",
       "mainImage": "الصورة الرئيسية",
       "setMain": "تعيين كرئيسية",
-      "deleteImageConfirm": "حذف هذه الصورة؟ لا يمكن التراجع عن هذا الإجراء."
+      "deleteImageConfirm": "حذف هذه الصورة؟ لا يمكن التراجع عن هذا الإجراء.",
+      "imageAlt": "صورة المنتج {{position}}"
     },
     "featured": {
       "title": "أعمالنا",

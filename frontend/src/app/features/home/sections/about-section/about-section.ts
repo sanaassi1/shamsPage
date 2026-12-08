@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { SiteSettings } from '../../../../core/models/site-settings.model';
 import { LanguageService } from '../../../../core/services/language.service';
@@ -6,7 +7,7 @@ import { LocalizedTextPipe } from '../../../../shared/pipes/localized-text.pipe'
 
 @Component({
   selector: 'app-about-section',
-  imports: [LocalizedTextPipe],
+  imports: [LocalizedTextPipe, TranslatePipe],
   templateUrl: './about-section.html',
   styleUrl: './about-section.scss',
 })

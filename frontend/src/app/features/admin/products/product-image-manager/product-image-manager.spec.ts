@@ -146,4 +146,13 @@ describe('ProductImageManager', () => {
     await fixture.whenStable();
     expect(emitted?.length).toBe(1);
   });
+
+  it('renders meaningful, position-based alt text on each thumbnail, not an empty string', () => {
+    const images = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '.product-image-manager__item img',
+    ) as NodeListOf<HTMLImageElement>;
+
+    expect(images[0].alt).not.toBe('');
+    expect(images[1].alt).not.toBe('');
+  });
 });
