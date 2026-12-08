@@ -1869,6 +1869,10 @@ export class AboutSection {
 `frontend/src/app/features/home/sections/about-section/about-section.spec.ts`:
 ```typescript
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { AboutSection } from './about-section';
 import { SiteSettings } from '../../../../core/models/site-settings.model';
@@ -1902,7 +1906,18 @@ describe('AboutSection', () => {
   let fixture: ComponentFixture<AboutSection>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AboutSection] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [AboutSection],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService({
+          loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
+          fallbackLang: 'en',
+          lang: 'en',
+        }),
+      ],
+    }).compileComponents();
     fixture = TestBed.createComponent(AboutSection);
   });
 
@@ -2223,6 +2238,10 @@ export class WhyChooseUsSection {
 `frontend/src/app/features/home/sections/why-choose-us-section/why-choose-us-section.spec.ts`:
 ```typescript
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { WhyChooseUsSection } from './why-choose-us-section';
 import { SiteSettings } from '../../../../core/models/site-settings.model';
@@ -2275,7 +2294,18 @@ describe('WhyChooseUsSection', () => {
   let fixture: ComponentFixture<WhyChooseUsSection>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [WhyChooseUsSection] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [WhyChooseUsSection],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService({
+          loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
+          fallbackLang: 'en',
+          lang: 'en',
+        }),
+      ],
+    }).compileComponents();
     fixture = TestBed.createComponent(WhyChooseUsSection);
   });
 
