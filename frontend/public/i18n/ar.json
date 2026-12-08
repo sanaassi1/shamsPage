@@ -34,7 +34,8 @@
     }
   },
   "categories": {
-    "title": "الفئات"
+    "title": "الفئات",
+    "empty": "لم تتم إضافة أي فئات حتى الآن."
   },
   "categoryDetail": {
     "title": "الفئة"

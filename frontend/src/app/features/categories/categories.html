@@ -1,3 +1,23 @@
-<section class="container">
+<section class="categories container">
   <h1>{{ 'categories.title' | translate }}</h1>
+
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-indicator></app-loading-indicator>
+    }
+    @case ('error') {
+      <app-error-state></app-error-state>
+    }
+    @case ('ready') {
+      @if (categories().length === 0) {
+        <app-empty-state [message]="'categories.empty' | translate"></app-empty-state>
+      } @else {
+        <div class="categories__grid">
+          @for (category of categories(); track category.id) {
+            <app-category-card [category]="category"></app-category-card>
+          }
+        </div>
+      }
+    }
+  }
 </section>

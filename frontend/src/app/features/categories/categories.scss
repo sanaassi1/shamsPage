@@ -1,0 +1,18 @@
+.categories {
+  padding-block: var(--space-6);
+}
+
+.categories h1 {
+  text-align: center;
+  margin-block-end: var(--space-5);
+}
+
+.categories__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

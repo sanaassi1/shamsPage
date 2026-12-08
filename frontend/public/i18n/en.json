@@ -34,7 +34,8 @@
     }
   },
   "categories": {
-    "title": "Categories"
+    "title": "Categories",
+    "empty": "No categories have been added yet."
   },
   "categoryDetail": {
     "title": "Category"

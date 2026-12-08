@@ -1,14 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
+import { environment } from '../../../environments/environment';
 import { Categories } from './categories';
+import { Category } from '../../core/models/category.model';
+
+function flushTranslations(mock: HttpTestingController): void {
+  mock.match((req) => req.url.includes('/i18n/')).forEach((req) => req.flush({}));
+}
 
 describe('Categories', () => {
-  let component: Categories;
   let fixture: ComponentFixture<Categories>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -16,6 +23,7 @@ describe('Categories', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         provideTranslateService({
           loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
           fallbackLang: 'en',
@@ -24,12 +32,56 @@ describe('Categories', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Categories);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => httpMock.verify());
+
+  it('renders a category card per active category', async () => {
+    fixture = TestBed.createComponent(Categories);
+    fixture.detectChanges();
+    flushTranslations(httpMock);
+
+    const categories: Category[] = [
+      { id: 'c1', nameAr: 'أ', nameEn: 'A', descriptionAr: null, descriptionEn: null, imageUrl: null },
+      { id: 'c2', nameAr: 'ب', nameEn: 'B', descriptionAr: null, descriptionEn: null, imageUrl: null },
+    ];
+    httpMock.expectOne(`${environment.apiBaseUrl}/categories`).flush(categories);
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('app-category-card').length,
+    ).toBe(2);
+  });
+
+  it('shows an empty state when there are no categories', async () => {
+    fixture = TestBed.createComponent(Categories);
+    fixture.detectChanges();
+    flushTranslations(httpMock);
+
+    httpMock.expectOne(`${environment.apiBaseUrl}/categories`).flush([]);
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.empty-state')).toBeTruthy();
+  });
+
+  it('shows an error state when the request fails', async () => {
+    fixture = TestBed.createComponent(Categories);
+    fixture.detectChanges();
+    flushTranslations(httpMock);
+
+    httpMock.expectOne(`${environment.apiBaseUrl}/categories`).flush('fail', {
+      status: 500,
+      statusText: 'Server Error',
+    });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.error-state')).toBeTruthy();
   });
 });
