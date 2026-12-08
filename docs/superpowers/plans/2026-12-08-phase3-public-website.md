@@ -2966,6 +2966,10 @@ import { environment } from '../../../environments/environment';
 import { Categories } from './categories';
 import { Category } from '../../core/models/category.model';
 
+function flushTranslations(mock: HttpTestingController): void {
+  mock.match((req) => req.url.includes('/i18n/')).forEach((req) => req.flush({}));
+}
+
 describe('Categories', () => {
   let fixture: ComponentFixture<Categories>;
   let httpMock: HttpTestingController;
@@ -2993,6 +2997,7 @@ describe('Categories', () => {
   it('renders a category card per active category', async () => {
     fixture = TestBed.createComponent(Categories);
     fixture.detectChanges();
+    flushTranslations(httpMock);
 
     const categories: Category[] = [
       { id: 'c1', nameAr: 'أ', nameEn: 'A', descriptionAr: null, descriptionEn: null, imageUrl: null },
@@ -3011,6 +3016,7 @@ describe('Categories', () => {
   it('shows an empty state when there are no categories', async () => {
     fixture = TestBed.createComponent(Categories);
     fixture.detectChanges();
+    flushTranslations(httpMock);
 
     httpMock.expectOne(`${environment.apiBaseUrl}/categories`).flush([]);
 
@@ -3023,6 +3029,7 @@ describe('Categories', () => {
   it('shows an error state when the request fails', async () => {
     fixture = TestBed.createComponent(Categories);
     fixture.detectChanges();
+    flushTranslations(httpMock);
 
     httpMock.expectOne(`${environment.apiBaseUrl}/categories`).flush('fail', {
       status: 500,
@@ -3232,6 +3239,10 @@ import { of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CategoryDetail } from './category-detail';
 
+function flushTranslations(mock: HttpTestingController): void {
+  mock.match((req) => req.url.includes('/i18n/')).forEach((req) => req.flush({}));
+}
+
 describe('CategoryDetail', () => {
   let fixture: ComponentFixture<CategoryDetail>;
   let httpMock: HttpTestingController;
@@ -3258,6 +3269,7 @@ describe('CategoryDetail', () => {
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(CategoryDetail);
     fixture.detectChanges();
+    flushTranslations(httpMock);
   }
 
   afterEach(() => httpMock.verify());
@@ -3307,11 +3319,12 @@ describe('CategoryDetail', () => {
   it('shows a not-found state on a 404', async () => {
     await setup('missing');
 
+    // forkJoin unsubscribes its sibling source the instant the first one errors, so the
+    // products request becomes a cancelled (not "open") pending request — httpMock.verify()
+    // does not complain about it, and attempting to flush it afterward would throw "Cannot
+    // flush a cancelled request". Flush only the category request; do not also expectOne+flush
+    // the products endpoint here.
     httpMock.expectOne(`${environment.apiBaseUrl}/categories/missing`).flush('not found', {
-      status: 404,
-      statusText: 'Not Found',
-    });
-    httpMock.expectOne(`${environment.apiBaseUrl}/categories/missing/products`).flush('not found', {
       status: 404,
       statusText: 'Not Found',
     });
@@ -3534,6 +3547,10 @@ import { of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ProductDetail } from './product-detail';
 
+function flushTranslations(mock: HttpTestingController): void {
+  mock.match((req) => req.url.includes('/i18n/')).forEach((req) => req.flush({}));
+}
+
 describe('ProductDetail', () => {
   let fixture: ComponentFixture<ProductDetail>;
   let httpMock: HttpTestingController;
@@ -3569,6 +3586,7 @@ describe('ProductDetail', () => {
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProductDetail);
     fixture.detectChanges();
+    flushTranslations(httpMock);
   }
 
   afterEach(() => httpMock.verify());
