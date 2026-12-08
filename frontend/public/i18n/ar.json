@@ -113,6 +113,21 @@
       "featuredProducts": "المنتجات المميزة",
       "noProducts": "لا توجد منتجات حتى الآن.",
       "noFeatured": "لا توجد منتجات مميزة حتى الآن."
+    },
+    "products": {
+      "title": "المنتجات",
+      "add": "إضافة منتج",
+      "filterByCategory": "تصفية حسب الفئة",
+      "allCategories": "جميع الفئات",
+      "empty": "لا توجد منتجات حتى الآن. أضف الأول.",
+      "columnName": "الاسم",
+      "columnCategory": "الفئة",
+      "columnStatus": "الحالة",
+      "columnFeatured": "مميز",
+      "columnActions": "الإجراءات",
+      "featuredYes": "مميز",
+      "featuredNo": "غير مميز",
+      "deleteConfirm": "حذف هذا المنتج؟ سيؤدي ذلك أيضًا إلى إزالة صوره ولا يمكن التراجع عن هذا الإجراء."
     }
   }
 }

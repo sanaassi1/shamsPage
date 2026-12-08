@@ -113,6 +113,21 @@
       "featuredProducts": "Featured Products",
       "noProducts": "No products yet.",
       "noFeatured": "No products are featured yet."
+    },
+    "products": {
+      "title": "Products",
+      "add": "Add Product",
+      "filterByCategory": "Filter by category",
+      "allCategories": "All categories",
+      "empty": "No products yet. Add your first one.",
+      "columnName": "Name",
+      "columnCategory": "Category",
+      "columnStatus": "Status",
+      "columnFeatured": "Featured",
+      "columnActions": "Actions",
+      "featuredYes": "Featured",
+      "featuredNo": "Not featured",
+      "deleteConfirm": "Delete this product? This also removes its images and cannot be undone."
     }
   }
 }

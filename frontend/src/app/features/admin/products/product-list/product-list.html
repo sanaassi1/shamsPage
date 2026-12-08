@@ -1,0 +1,101 @@
+@switch (status()) {
+  @case ('loading') {
+    <app-loading-indicator></app-loading-indicator>
+  }
+  @case ('error') {
+    <app-error-state></app-error-state>
+  }
+  @case ('ready') {
+    <section class="product-list">
+      <div class="product-list__header">
+        <h1>{{ 'admin.products.title' | translate }}</h1>
+        <a routerLink="/admin/products/new" class="product-list__add">{{ 'admin.products.add' | translate }}</a>
+      </div>
+
+      @if (categoryOptions().length > 0) {
+        <label class="product-list__filter">
+          <span>{{ 'admin.products.filterByCategory' | translate }}</span>
+          <select [value]="categoryFilter()" (change)="setCategoryFilter($any($event.target).value)">
+            <option value="all">{{ 'admin.products.allCategories' | translate }}</option>
+            @for (option of categoryOptions(); track option.id) {
+              <option [value]="option.id">{{ option.name }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      @if (actionErrorKey()) {
+        <p class="product-list__error" role="alert">{{ actionErrorKey()! | translate }}</p>
+      }
+
+      @if (filteredProducts().length === 0) {
+        <app-empty-state [message]="'admin.products.empty' | translate"></app-empty-state>
+      } @else {
+        <table class="product-list__table">
+          <thead>
+            <tr>
+              <th>{{ 'admin.products.columnName' | translate }}</th>
+              <th>{{ 'admin.products.columnCategory' | translate }}</th>
+              <th>{{ 'admin.products.columnStatus' | translate }}</th>
+              <th>{{ 'admin.products.columnFeatured' | translate }}</th>
+              <th>{{ 'admin.products.columnActions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filteredProducts(); track product.id; let i = $index) {
+              <tr>
+                <td>
+                  {{ product.nameAr | localized: product.nameEn : languageService.currentLanguage() }}
+                </td>
+                <td>{{ product.categoryNameEn }}</td>
+                <td>
+                  <button type="button" (click)="toggleStatus(product)">
+                    {{ (product.isActive ? 'admin.common.active' : 'admin.common.inactive') | translate }}
+                  </button>
+                </td>
+                <td>
+                  <button type="button" (click)="toggleFeatured(product)">
+                    {{
+                      (product.isFeatured ? 'admin.products.featuredYes' : 'admin.products.featuredNo')
+                        | translate
+                    }}
+                  </button>
+                </td>
+                <td class="product-list__actions">
+                  <button
+                    type="button"
+                    [disabled]="i === 0"
+                    (click)="moveUp(product)"
+                    [attr.aria-label]="'admin.common.moveUp' | translate"
+                  >
+                    &#9650;
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="i === filteredProducts().length - 1"
+                    (click)="moveDown(product)"
+                    [attr.aria-label]="'admin.common.moveDown' | translate"
+                  >
+                    &#9660;
+                  </button>
+                  <a [routerLink]="['/admin/products', product.id, 'edit']">
+                    {{ 'admin.common.edit' | translate }}
+                  </a>
+                  <button type="button" (click)="confirmDelete(product.id); deleteDialog.open()">
+                    {{ 'admin.common.delete' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+}
+
+<app-confirm-dialog
+  #deleteDialog
+  [message]="'admin.products.deleteConfirm' | translate"
+  (confirmed)="deleteConfirmed()"
+></app-confirm-dialog>
