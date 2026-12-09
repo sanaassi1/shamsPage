@@ -8,6 +8,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { environment } from '../../../../environments/environment';
 import { DashboardOverview } from './dashboard-overview';
 import { DashboardSummary } from '../../../core/models/admin/dashboard-summary.model';
+import { LanguageService } from '../../../core/services/language.service';
 
 function flushTranslations(mock: HttpTestingController): void {
   mock.match((req) => req.url.includes('/i18n/')).forEach((req) => req.flush({}));
@@ -29,6 +30,9 @@ describe('DashboardOverview', () => {
           fallbackLang: 'en',
           lang: 'en',
         }),
+        // Pin the language explicitly: this test asserts the English-named field is
+        // selected, which should hold regardless of the app's current default language.
+        { provide: LanguageService, useValue: { currentLanguage: () => 'en' } },
       ],
     }).compileComponents();
 

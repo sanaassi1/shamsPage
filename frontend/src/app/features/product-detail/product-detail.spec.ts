@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ProductDetail } from './product-detail';
+import { LanguageService } from '../../core/services/language.service';
 
 function flushTranslations(mock: HttpTestingController, translations: object = {}): void {
   mock.match((req) => req.url.includes('/i18n/')).forEach((req) => req.flush(translations));
@@ -48,6 +49,9 @@ describe('ProductDetail', () => {
           provide: ActivatedRoute,
           useValue: { paramMap: of(convertToParamMap(productId ? { productId } : {})) },
         },
+        // Pin the language explicitly: the test that asserts localized text expects the
+        // English-named field, which should hold regardless of the app's default.
+        { provide: LanguageService, useValue: { currentLanguage: () => 'en' } },
       ],
     }).compileComponents();
 

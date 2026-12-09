@@ -8,6 +8,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { WhyChooseUsSection } from './why-choose-us-section';
 import { SiteSettings } from '../../../../core/models/site-settings.model';
 import { Icon } from '../../../../shared/icon/icon';
+import { LanguageService } from '../../../../core/services/language.service';
 
 const baseSettings: SiteSettings = {
   heroHeadlineAr: null,
@@ -67,6 +68,9 @@ describe('WhyChooseUsSection', () => {
           fallbackLang: 'en',
           lang: 'en',
         }),
+        // Pin the language explicitly: this test asserts the English-named field is
+        // selected, which should hold regardless of the app's current default language.
+        { provide: LanguageService, useValue: { currentLanguage: () => 'en' } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(WhyChooseUsSection);

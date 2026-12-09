@@ -7,6 +7,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { ProductCard } from './product-card';
 import { ProductSummary } from '../../core/models/product.model';
+import { LanguageService } from '../../core/services/language.service';
 
 describe('ProductCard', () => {
   let fixture: ComponentFixture<ProductCard>;
@@ -23,6 +24,9 @@ describe('ProductCard', () => {
           fallbackLang: 'en',
           lang: 'en',
         }),
+        // Pin the language explicitly: these tests assert the English-named field is
+        // selected, which should hold regardless of the app's current default language.
+        { provide: LanguageService, useValue: { currentLanguage: () => 'en' } },
       ],
     }).compileComponents();
 

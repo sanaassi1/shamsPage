@@ -8,14 +8,14 @@ const RTL_LANGUAGES: readonly AppLanguage[] = ['ar'];
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
-  readonly currentLanguage = signal<AppLanguage>('en');
+  readonly currentLanguage = signal<AppLanguage>('ar');
 
   constructor(private readonly translateService: TranslateService) {}
 
   /** Reads the persisted language (if any) and applies it. Call once at app startup. */
   initialize(): void {
     const stored = this.readStoredLanguage();
-    this.applyLanguage(stored ?? 'en');
+    this.applyLanguage(stored ?? 'ar');
   }
 
   setLanguage(language: AppLanguage): void {

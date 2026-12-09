@@ -25,31 +25,31 @@ describe('LanguageService', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('defaults to English and LTR when nothing is stored', () => {
-    service.initialize();
-
-    expect(service.currentLanguage()).toBe('en');
-    expect(document.documentElement.lang).toBe('en');
-    expect(document.documentElement.dir).toBe('ltr');
-    expect(translateUseSpy).toHaveBeenCalledWith('en');
-  });
-
-  it('reads a previously stored language on initialize', () => {
-    localStorage.setItem(STORAGE_KEY, 'ar');
-
+  it('defaults to Arabic and RTL when nothing is stored', () => {
     service.initialize();
 
     expect(service.currentLanguage()).toBe('ar');
+    expect(document.documentElement.lang).toBe('ar');
     expect(document.documentElement.dir).toBe('rtl');
     expect(translateUseSpy).toHaveBeenCalledWith('ar');
   });
 
-  it('ignores an invalid stored value and falls back to English', () => {
-    localStorage.setItem(STORAGE_KEY, 'fr');
+  it('reads a previously stored language on initialize', () => {
+    localStorage.setItem(STORAGE_KEY, 'en');
 
     service.initialize();
 
     expect(service.currentLanguage()).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(translateUseSpy).toHaveBeenCalledWith('en');
+  });
+
+  it('ignores an invalid stored value and falls back to Arabic', () => {
+    localStorage.setItem(STORAGE_KEY, 'fr');
+
+    service.initialize();
+
+    expect(service.currentLanguage()).toBe('ar');
   });
 
   it('setLanguage updates the signal, the DOM, and persists the choice', () => {

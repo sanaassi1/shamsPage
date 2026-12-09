@@ -7,6 +7,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { CategoryCard } from './category-card';
 import { Category } from '../../core/models/category.model';
+import { LanguageService } from '../../core/services/language.service';
 
 describe('CategoryCard', () => {
   let fixture: ComponentFixture<CategoryCard>;
@@ -23,6 +24,9 @@ describe('CategoryCard', () => {
           fallbackLang: 'en',
           lang: 'en',
         }),
+        // Pin the language explicitly: this test asserts the English-named field is
+        // selected, which should hold regardless of the app's current default language.
+        { provide: LanguageService, useValue: { currentLanguage: () => 'en' } },
       ],
     }).compileComponents();
 
