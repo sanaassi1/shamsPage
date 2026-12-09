@@ -71,16 +71,16 @@
               {{ 'admin.categories.removeImage' | translate }}
             </button>
           }
+
+          <app-confirm-dialog
+            #removeImageDialog
+            [message]="'admin.categories.removeImageConfirm' | translate"
+            (confirmed)="removeImage()"
+          ></app-confirm-dialog>
         </div>
       }
 
       <a routerLink="/admin/categories">{{ 'admin.common.backToList' | translate }}</a>
-
-      <app-confirm-dialog
-        #removeImageDialog
-        [message]="'admin.categories.removeImageConfirm' | translate"
-        (confirmed)="removeImage()"
-      ></app-confirm-dialog>
     </section>
   }
 }

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { vi } from 'vitest';
 
@@ -148,11 +148,27 @@ describe('ProductImageManager', () => {
   });
 
   it('renders meaningful, position-based alt text on each thumbnail, not an empty string', () => {
+    // The shared beforeEach above flushes an empty `{}` translation table, under which
+    // ngx-translate's missing-key fallback returns the bare key for every thumbnail
+    // regardless of the `position` param -- both thumbnails would get an IDENTICAL alt
+    // string even if `{ position: i + 1 }` were deleted from the template. Load a real
+    // translation containing the `{{position}}` placeholder directly into the already-
+    // running TranslateService so the interpolation actually resolves per index.
+    TestBed.inject(TranslateService).setTranslation(
+      'en',
+      { admin: { products: { imageAlt: 'Product image {{position}}' } } },
+      true,
+    );
+    fixture.detectChanges();
+
     const images = (fixture.nativeElement as HTMLElement).querySelectorAll(
       '.product-image-manager__item img',
     ) as NodeListOf<HTMLImageElement>;
 
     expect(images[0].alt).not.toBe('');
     expect(images[1].alt).not.toBe('');
+    expect(images[0].alt).not.toBe(images[1].alt);
+    expect(images[0].alt).toBe('Product image 1');
+    expect(images[1].alt).toBe('Product image 2');
   });
 });
