@@ -54,13 +54,14 @@ describe('HeroSection', () => {
     fixture = TestBed.createComponent(HeroSection);
   });
 
-  it('falls back to the generic headline/CTA when the admin has not configured them', async () => {
+  it('falls back to the generic headline/subtitle/CTA when the admin has not configured them', async () => {
     fixture.componentRef.setInput('settings', emptySettings);
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.media-placeholder')).toBeTruthy();
     expect(el.querySelector('a[href="/categories"]')).toBeTruthy();
+    expect(el.textContent).toContain('home.hero.fallbackSubtitle');
   });
 
   it('renders the admin-configured headline/subtitle/CTA/image when present', async () => {

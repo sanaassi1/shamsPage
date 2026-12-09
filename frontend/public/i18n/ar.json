@@ -23,7 +23,8 @@
   },
   "home": {
     "hero": {
-      "fallbackHeadline": "شمس للطباعة",
+      "fallbackHeadline": "مطبعة شمس الفنية",
+      "fallbackSubtitle": "جودة عالية، تفاصيل تصنع الفرق. نقدم حلول طباعة متنوعة ومخصصة لتناسب احتياجاتكم.",
       "fallbackCta": "تصفح الفئات"
     },
     "about": {

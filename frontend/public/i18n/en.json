@@ -23,8 +23,9 @@
   },
   "home": {
     "hero": {
-      "fallbackHeadline": "SHAMS Printing",
-      "fallbackCta": "Browse Categories"
+      "fallbackHeadline": "Shams Artistic Printing",
+      "fallbackSubtitle": "Premium Quality. Every Detail Matters. We provide a wide range of customized printing solutions to meet your needs.",
+      "fallbackCta": "Explore Categories"
     },
     "about": {
       "imageAlt": "About SHAMS Printing"

@@ -1,29 +1,64 @@
-<section class="hero container">
-  <div class="hero__text">
-    <h1>
-      {{
-        (settings().heroHeadlineAr | localized: settings().heroHeadlineEn : languageService.currentLanguage())
-          ?? ('home.hero.fallbackHeadline' | translate)
-      }}
-    </h1>
-
-    @if (settings().heroSubtitleAr | localized: settings().heroSubtitleEn : languageService.currentLanguage()) {
-      <p>
-        {{ settings().heroSubtitleAr | localized: settings().heroSubtitleEn : languageService.currentLanguage() }}
-      </p>
-    }
-
-    <a class="hero__cta" routerLink="/categories">
-      {{
-        (settings().heroCtaAr | localized: settings().heroCtaEn : languageService.currentLanguage())
-          ?? ('home.hero.fallbackCta' | translate)
-      }}
-    </a>
+<section class="hero">
+  <div class="hero__decor" aria-hidden="true">
+    <svg viewBox="0 0 320 320" preserveAspectRatio="none">
+      <path class="hero__decor-teal" d="M320 0 L320 150 L170 0 Z" />
+      <path class="hero__decor-orange" d="M320 50 L320 190 L220 50 Z" />
+      <path class="hero__decor-gold" d="M320 95 L320 215 L255 95 Z" />
+    </svg>
   </div>
 
-  @if (settings().heroImageUrl) {
-    <img class="hero__image" [src]="settings().heroImageUrl!" alt="" loading="lazy" />
-  } @else {
-    <div class="hero__image media-placeholder" aria-hidden="true"></div>
-  }
+  <!--
+    dir="ltr" is intentional and fixed, regardless of page language: the brand photo
+    stays on the physical left and the text column on the physical right in both
+    English and Arabic (confirmed against the Arabic/RTL design reference, which keeps
+    the same physical layout rather than mirroring it) — see hero-section.scss for the
+    matching note on .hero__decor's physical (not logical) positioning.
+  -->
+  <div class="hero__inner container" dir="ltr">
+    <div class="hero__media">
+      @if (settings().heroImageUrl) {
+        <img class="hero__image" [src]="settings().heroImageUrl!" alt="" loading="lazy" />
+      } @else {
+        <div class="hero__image media-placeholder" aria-hidden="true"></div>
+      }
+      <span class="hero__media-accent" aria-hidden="true"></span>
+    </div>
+
+    <div class="hero__text" [attr.dir]="languageService.isRtl() ? 'rtl' : 'ltr'">
+      <h1>
+        {{
+          (settings().heroHeadlineAr | localized: settings().heroHeadlineEn : languageService.currentLanguage())
+            ?? ('home.hero.fallbackHeadline' | translate)
+        }}
+      </h1>
+
+      <p class="hero__subtitle">
+        {{
+          (settings().heroSubtitleAr | localized: settings().heroSubtitleEn : languageService.currentLanguage())
+            ?? ('home.hero.fallbackSubtitle' | translate)
+        }}
+      </p>
+
+      <a class="hero__cta" routerLink="/categories">
+        <span>
+          {{
+            (settings().heroCtaAr | localized: settings().heroCtaEn : languageService.currentLanguage())
+              ?? ('home.hero.fallbackCta' | translate)
+          }}
+        </span>
+        <svg
+          class="hero__cta-arrow"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+  </div>
 </section>
