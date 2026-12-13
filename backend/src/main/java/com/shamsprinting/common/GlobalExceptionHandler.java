@@ -53,6 +53,13 @@ public class GlobalExceptionHandler {
                 .body(ApiError.of(400, "VALIDATION_FAILED", "Validation failed", fieldErrors));
     }
 
+    @ExceptionHandler(FieldValidationException.class)
+    public ResponseEntity<ApiError> handleFieldValidation(FieldValidationException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiError.of(400, "VALIDATION_FAILED", "Validation failed",
+                        List.of(new ApiFieldError(ex.getField(), ex.getMessage()))));
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return ResponseEntity.badRequest()

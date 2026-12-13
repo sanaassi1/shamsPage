@@ -1,7 +1,9 @@
 package com.shamsprinting.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.shamsprinting.admin.AdminPasswordService;
 import com.shamsprinting.auth.dto.LoginRequest;
+import com.shamsprinting.common.FieldValidationException;
 import com.shamsprinting.common.GlobalExceptionHandler;
 import com.shamsprinting.security.JwtService;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,15 @@ class AuthControllerTest {
 
     @MockBean
     private JwtService jwtService;
+
+    @MockBean
+    private AdminPasswordService adminPasswordService;
+
+    private static final Authentication OWNER = new UsernamePasswordAuthenticationToken("owner", null);
+
+    private static String changeBody(String current, String next) {
+        return "{\"currentPassword\":\"" + current + "\",\"newPassword\":\"" + next + "\"}";
+    }
 
     @Test
     void login_withValidCredentials_returnsToken() throws Exception {
@@ -83,5 +94,47 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("owner"))
                 .andExpect(jsonPath("$.authenticated").value(true));
+    }
+
+    @Test
+    void changePassword_valid_returns204AndDelegates() throws Exception {
+        mockMvc.perform(post("/api/auth/change-password").principal(OWNER)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(changeBody("old-password-123", "new-password-456")))
+                .andExpect(status().isNoContent());
+
+        verify(adminPasswordService).changePassword("owner", "old-password-123", "new-password-456");
+    }
+
+    @Test
+    void changePassword_shortNewPassword_returns400WithFieldError() throws Exception {
+        mockMvc.perform(post("/api/auth/change-password").principal(OWNER)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(changeBody("old-password-123", "short")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("newPassword"));
+        verifyNoInteractions(adminPasswordService);
+    }
+
+    @Test
+    void changePassword_blankNewPassword_returns400() throws Exception {
+        mockMvc.perform(post("/api/auth/change-password").principal(OWNER)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(changeBody("old-password-123", "            ")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(adminPasswordService);
+    }
+
+    @Test
+    void changePassword_wrongCurrent_returns400OnCurrentPassword() throws Exception {
+        doThrow(new FieldValidationException("currentPassword", "Current password is incorrect"))
+                .when(adminPasswordService).changePassword(any(), any(), any());
+
+        mockMvc.perform(post("/api/auth/change-password").principal(OWNER)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(changeBody("wrong-password", "new-password-456")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("currentPassword"));
     }
 }

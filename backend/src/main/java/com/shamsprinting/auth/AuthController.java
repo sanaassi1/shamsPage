@@ -1,5 +1,7 @@
 package com.shamsprinting.auth;
 
+import com.shamsprinting.admin.AdminPasswordService;
+import com.shamsprinting.auth.dto.ChangePasswordRequest;
 import com.shamsprinting.auth.dto.LoginRequest;
 import com.shamsprinting.auth.dto.LoginResponse;
 import com.shamsprinting.auth.dto.MeResponse;
@@ -17,10 +19,13 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final AdminPasswordService adminPasswordService;
 
-    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService) {
+    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService,
+                          AdminPasswordService adminPasswordService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.adminPasswordService = adminPasswordService;
     }
 
     @PostMapping("/login")
@@ -34,6 +39,14 @@ public class AuthController {
     @GetMapping("/me")
     public MeResponse me(Authentication authentication) {
         return new MeResponse(authentication.getName(), true);
+    }
+
+    @PostMapping("/change-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@Valid @RequestBody ChangePasswordRequest request, Authentication authentication) {
+        // Existing tokens stay valid until they expire (30 min); see the change-password design doc.
+        adminPasswordService.changePassword(
+                authentication.getName(), request.getCurrentPassword(), request.getNewPassword());
     }
 
     @PostMapping("/logout")

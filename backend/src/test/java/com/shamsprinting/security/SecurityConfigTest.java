@@ -105,4 +105,19 @@ class SecurityConfigTest extends AbstractPostgresIntegrationTest {
         ResponseEntity<String> response = restTemplate.getForEntity("/actuator/env", String.class);
         assertThat(response.getStatusCode()).isNotEqualTo(HttpStatus.OK);
     }
+
+    @Test
+    void changePassword_withoutToken_returns401() {
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                "/api/auth/change-password",
+                new HttpEntity<>("{}", jsonHeaders()),
+                String.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private static HttpHeaders jsonHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return headers;
+    }
 }
