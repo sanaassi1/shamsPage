@@ -76,10 +76,27 @@ Accepted file types: JPEG, PNG, WebP. Max size: 5 MB per file. Oversized or wron
 
 **Cleanup trade-off:** uploads happen before the database write; deletes of a now-superseded or removed image happen after it. If an upload succeeds but the following database write fails, the new asset is orphaned in ImageKit (harmless, unreferenced — not retried automatically). If a delete call to ImageKit fails after the database write already succeeded, the failure is logged server-side and the request still succeeds — the asset becomes an orphan in ImageKit (unreferenced in the database and not retried automatically, same as the upload-success-then-db-fail case). Both are candidates for a periodic cleanup job if they prove to accumulate in practice.
 
+## Production
+
+| Part | Host | Address |
+|---|---|---|
+| Public site + admin dashboard | Netlify (free) | https://shams-printing.netlify.app (admin at `/admin`) |
+| Backend API | Render web service, **Starter plan ($7/month)** | https://shams-backend-7d1a.onrender.com |
+| Database | Neon Postgres (free plan, Frankfurt) | direct (non-pooled) connection, SSL |
+| Images | ImageKit | same account as local development |
+
+- **Deploying:** push to `main`. Render rebuilds the backend from `backend/Dockerfile` (config in `render.yaml`); Netlify rebuilds the frontend (config in `netlify.toml`). Flyway applies any new migrations on startup.
+- **Health check:** `GET /actuator/health` → `{"status":"UP"}`; includes the database check. No other actuator endpoint is exposed.
+- **Secrets:** stored only in Render → shams-backend → Environment: `DB_URL` (`jdbc:postgresql://<neon-host>/<db>?sslmode=require`, no credentials inside), `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_BOOTSTRAP_USERNAME`, `ADMIN_BOOTSTRAP_PASSWORD`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_URL_ENDPOINT`, `CORS_ALLOWED_ORIGINS` (`https://shams-printing.netlify.app`). The frontend holds no secrets; its only config is the public API URL in `frontend/src/environments/environment.ts`.
+- **Rotating a secret:** change it in Render's Environment page and choose *Save, rebuild, and deploy*. A new `JWT_SECRET` logs the admin out. A new database password must first be reset in Neon (Branches → main → Roles).
+- **Admin bootstrap:** runs only while the `admins` table is empty. After the first login, `ADMIN_BOOTSTRAP_PASSWORD` can be replaced with any random value — don't delete the variable, because the app needs it to start.
+- **Backups:** the Neon free plan keeps a short point-in-time restore window; for a long-term copy, run `pg_dump` against the Neon connection string from time to time.
+- **Changing the Netlify address:** update `CORS_ALLOWED_ORIGINS` in Render to match, or the admin dashboard and site will be blocked by CORS.
+
 ## Known limitations / pending user input
 - **Logo:** no official SHAMS logo asset was supplied. A placeholder location will be created when the Angular app is scaffolded (Phase 3); the real logo must be provided before any production-facing build.
 - **Production catalogue data:** intentionally empty. Categories/products are added later through the admin dashboard — nothing is hardcoded or invented.
-- **Deployment/domain:** not purchased or deployed; this repo only prepares deployment-ready configuration (see Phase 6 of `SHAMS_Printing_Project_Spec/IMPLEMENTATION_PLAN.md`).
+- **Domain:** no custom domain was purchased (owner decision); the site runs on the free Netlify and Render subdomains above.
 
 ## Status
-Phase 0 (workspace setup) and Phase 1 (backend foundation — admin auth, Category/Product/Website Settings domains, exception handling, CORS, dashboard summary) are complete and verified against a real local PostgreSQL database. See `docs/superpowers/plans/2026-12-07-phase1-backend-foundation.md` for the detailed task-by-task record. Phase 2 (ImageKit image integration — category/product/site-settings image upload and management) is complete and verified end-to-end against a real ImageKit account and real PostgreSQL data; see `.superpowers/sdd/2026-12-07-imagekit-integration/` for the detailed task-by-task record.
+Phases 0–4 (workspace setup, backend foundation, ImageKit integration, public website, admin dashboard) are complete. Phase 5 testing and hardening is complete apart from the security and UI review items listed in `SHAMS_Printing_Project_Spec/IMPLEMENTATION_PLAN.md`. The site was deployed on 2026-12-13 (see **Production** above): the health check, database migrations, public APIs, CORS, the auth rejections and the full admin flow (login, category/product CRUD, multi-image upload with main-image selection, delete with ImageKit cleanup) were verified in production. Detailed task records are in `docs/superpowers/plans/`.
