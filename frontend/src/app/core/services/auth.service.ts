@@ -33,6 +33,13 @@ export class AuthService {
       .pipe(tap((response) => this.applySession(response)));
   }
 
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/auth/change-password`, {
+      currentPassword,
+      newPassword,
+    });
+  }
+
   logout(): void {
     // Clear local state FIRST, before issuing the network call. The backend requires auth
     // for POST /auth/logout, so if this ever fires without a valid token the server replies

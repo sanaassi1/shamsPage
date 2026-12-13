@@ -97,7 +97,8 @@
       "passwordRequired": "Password is required.",
       "invalidCredentials": "Invalid username or password.",
       "submit": "Log In",
-      "submitting": "Logging in..."
+      "submitting": "Logging in...",
+      "passwordChanged": "Password changed. Please log in with your new password."
     },
     "sidebar": {
       "dashboard": "Dashboard",
@@ -107,7 +108,8 @@
       "settings": "Website Settings",
       "logout": "Logout",
       "openMenu": "Open menu",
-      "closeMenu": "Close menu"
+      "closeMenu": "Close menu",
+      "changePassword": "Change Password"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -194,6 +196,20 @@
       "footer": "Footer",
       "footerTextAr": "Footer Text (Arabic)",
       "footerTextEn": "Footer Text (English)"
+    },
+    "changePassword": {
+      "title": "Change Password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "hint": "At least {{min}} characters.",
+      "required": "This field is required.",
+      "tooShort": "The new password must be at least {{min}} characters.",
+      "mismatch": "The new passwords do not match.",
+      "wrongCurrent": "Your current password is incorrect.",
+      "sameAsCurrent": "Choose a password different from your current one.",
+      "submit": "Save Password",
+      "submitting": "Saving..."
     }
   }
 }

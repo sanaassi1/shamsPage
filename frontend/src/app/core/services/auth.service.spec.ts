@@ -107,4 +107,12 @@ describe('AuthService', () => {
     expect(service.getToken()).toBeNull();
     httpMock.expectNone(`${environment.apiBaseUrl}/auth/logout`);
   });
+
+  it('changePassword posts both passwords', () => {
+    service.changePassword('a', 'b').subscribe();
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/change-password`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ currentPassword: 'a', newPassword: 'b' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

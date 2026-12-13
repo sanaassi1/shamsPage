@@ -2,6 +2,10 @@
   <form class="admin-login__form" [formGroup]="form" (ngSubmit)="submit()">
     <h1>{{ 'admin.login.title' | translate }}</h1>
 
+    @if (passwordChanged) {
+      <p class="admin-login__notice" role="status">{{ 'admin.login.passwordChanged' | translate }}</p>
+    }
+
     <label class="admin-login__field">
       <span>{{ 'admin.login.username' | translate }}</span>
       <input type="text" formControlName="username" autocomplete="username" />

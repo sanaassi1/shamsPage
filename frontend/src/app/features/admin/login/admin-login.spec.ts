@@ -11,7 +11,14 @@ import { AdminLogin } from './admin-login';
 
 function flushTranslations(mock: HttpTestingController): void {
   mock.match((req) => req.url.includes('/i18n/')).forEach((req) =>
-    req.flush({ admin: { login: { invalidCredentials: 'Invalid username or password.' } } }),
+    req.flush({
+      admin: {
+        login: {
+          invalidCredentials: 'Invalid username or password.',
+          passwordChanged: 'Password changed. Please log in with your new password.',
+        },
+      },
+    }),
   );
 }
 
@@ -86,6 +93,19 @@ describe('AdminLogin', () => {
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'Invalid username or password.',
+    );
+  });
+
+  it('shows the password-changed notice when the query param is set', async () => {
+    await router.navigate([], { queryParams: { passwordChanged: 1 } });
+    const notice = TestBed.createComponent(AdminLogin);
+    notice.detectChanges();
+    flushTranslations(httpMock);
+    await notice.whenStable();
+    notice.detectChanges();
+
+    expect((notice.nativeElement as HTMLElement).querySelector('[role="status"]')?.textContent).toContain(
+      'Password changed. Please log in with your new password.',
     );
   });
 });

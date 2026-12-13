@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -27,12 +27,15 @@ export class AdminLogin {
 
   readonly submitting = signal(false);
   readonly errorKey = signal<string | null>(null);
+  readonly passwordChanged: boolean;
 
   constructor(
     private readonly formBuilder: FormBuilder,
     private readonly authService: AuthService,
     private readonly router: Router,
+    route: ActivatedRoute,
   ) {
+    this.passwordChanged = route.snapshot.queryParamMap.has('passwordChanged');
     this.form = this.formBuilder.nonNullable.group({
       username: ['', Validators.required],
       password: ['', Validators.required],

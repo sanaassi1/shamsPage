@@ -35,6 +35,9 @@
     <a routerLink="/admin/settings" routerLinkActive="is-active" (click)="closeMobileMenu()">
       {{ 'admin.sidebar.settings' | translate }}
     </a>
+    <a routerLink="/admin/change-password" routerLinkActive="is-active" (click)="closeMobileMenu()">
+      {{ 'admin.sidebar.changePassword' | translate }}
+    </a>
   </nav>
 
   <button type="button" class="admin-sidebar__logout" (click)="logout()">

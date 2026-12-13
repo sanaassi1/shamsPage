@@ -14,6 +14,7 @@ import { ProductList } from './features/admin/products/product-list/product-list
 import { ProductForm } from './features/admin/products/product-form/product-form';
 import { FeaturedProducts } from './features/admin/featured/featured-products';
 import { SiteSettingsForm } from './features/admin/settings/site-settings-form';
+import { ChangePasswordForm } from './features/admin/account/change-password-form';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -42,6 +43,11 @@ export const routes: Routes = [
       { path: 'products/:productId/edit', component: ProductForm, title: 'Edit Product | SHAMS Printing' },
       { path: 'featured', component: FeaturedProducts, title: 'Our Work | SHAMS Printing' },
       { path: 'settings', component: SiteSettingsForm, title: 'Website Settings | SHAMS Printing' },
+      {
+        path: 'change-password',
+        component: ChangePasswordForm,
+        title: 'Change Password | SHAMS Printing',
+      },
     ],
   },
   { path: '**', redirectTo: '' },

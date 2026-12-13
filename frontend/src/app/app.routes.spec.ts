@@ -11,6 +11,7 @@ import { AdminLogin } from './features/admin/login/admin-login';
 import { AdminLayout } from './layout/admin-layout/admin-layout';
 import { DashboardOverview } from './features/admin/dashboard/dashboard-overview';
 import { SiteSettingsForm } from './features/admin/settings/site-settings-form';
+import { ChangePasswordForm } from './features/admin/account/change-password-form';
 import { Home } from './features/home/home';
 
 describe('app.routes', () => {
@@ -71,5 +72,11 @@ describe('app.routes', () => {
   it('redirects an unknown path to the public home route', async () => {
     const router = await navigate('/this-route-does-not-exist', true);
     expect(router.url).toBe('/');
+  });
+
+  it('resolves the change-password admin route once authenticated', async () => {
+    const router = await navigate('/admin/change-password', true);
+    expect(router.url).toBe('/admin/change-password');
+    expect(router.routerState.root.firstChild?.firstChild?.component).toBe(ChangePasswordForm);
   });
 });
