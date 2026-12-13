@@ -91,4 +91,18 @@ class SecurityConfigTest extends AbstractPostgresIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
+
+    @Test
+    void health_withoutToken_returnsUp() {
+        ResponseEntity<String> response = restTemplate.getForEntity("/actuator/health", String.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("\"status\":\"UP\"");
+        assertThat(response.getBody()).doesNotContain("\"components\"");
+    }
+
+    @Test
+    void actuatorEnv_isNotExposed() {
+        ResponseEntity<String> response = restTemplate.getForEntity("/actuator/env", String.class);
+        assertThat(response.getStatusCode()).isNotEqualTo(HttpStatus.OK);
+    }
 }

@@ -1,11 +1,17 @@
 server:
-  port: 8081
+  # Render (and most hosts) inject PORT; 8081 stays the local default.
+  port: ${PORT:8081}
+  # Trust X-Forwarded-* from the hosting platform's HTTPS proxy.
+  forward-headers-strategy: framework
 
 spring:
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    hikari:
+      # Small pool: fits the hosted Postgres free-plan connection limits.
+      maximum-pool-size: ${DB_POOL_SIZE:5}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -31,6 +37,15 @@ app:
     private-key: ${IMAGEKIT_PRIVATE_KEY}
     public-key: ${IMAGEKIT_PUBLIC_KEY}
     url-endpoint: ${IMAGEKIT_URL_ENDPOINT}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
 
 logging:
   level:
