@@ -1,5 +1,5 @@
 # Netlify build for the SHAMS Angular frontend.
-# When the Netlify site's base directory is "frontend", paths below are relative to it.
+# Lives at the repo root so Netlify finds it automatically; "publish" is relative to "base".
 [build]
   base = "frontend"
   command = "npm run build"
