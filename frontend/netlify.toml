@@ -1,0 +1,15 @@
+# Netlify build for the SHAMS Angular frontend.
+# When the Netlify site's base directory is "frontend", paths below are relative to it.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist/frontend/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: serve index.html for client-side routes such as /admin/products.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

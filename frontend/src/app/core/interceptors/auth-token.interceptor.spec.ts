@@ -42,9 +42,24 @@ describe('authTokenInterceptor', () => {
       username: 'admin',
     } satisfies LoginResponse);
 
-    http.get('/api/admin/categories').subscribe();
-    const req = httpMock.expectOne('/api/admin/categories');
+    http.get(`${environment.apiBaseUrl}/admin/categories`).subscribe();
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/admin/categories`);
     expect(req.request.headers.get('Authorization')).toBe('Bearer tok123');
     req.flush([]);
+  });
+
+  it('does not attach the token to non-API URLs', () => {
+    authService.login('admin', 'secret').subscribe();
+    httpMock.expectOne(`${environment.apiBaseUrl}/auth/login`).flush({
+      accessToken: 'tok123',
+      tokenType: 'Bearer',
+      expiresInSeconds: 1800,
+      username: 'admin',
+    } satisfies LoginResponse);
+
+    http.get('https://ik.imagekit.io/x.jpg').subscribe();
+    const req = httpMock.expectOne('https://ik.imagekit.io/x.jpg');
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush(null);
   });
 });
