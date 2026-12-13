@@ -2,9 +2,8 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /**
- * No official logo asset has been supplied yet (see public/branding/README.md).
- * Renders a plain text wordmark in the meantime — swap for an <img> once the
- * real logo file is provided, without altering surrounding layout/spacing.
+ * The official SHAMS logo (public/branding/logo.png) followed by the text
+ * wordmark, which gives the home link its accessible name.
  */
 @Component({
   selector: 'app-logo',

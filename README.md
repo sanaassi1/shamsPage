@@ -94,7 +94,6 @@ Accepted file types: JPEG, PNG, WebP. Max size: 5 MB per file. Oversized or wron
 - **Changing the Netlify address:** update `CORS_ALLOWED_ORIGINS` in Render to match, or the admin dashboard and site will be blocked by CORS.
 
 ## Known limitations / pending user input
-- **Logo:** no official SHAMS logo asset was supplied. A placeholder location will be created when the Angular app is scaffolded (Phase 3); the real logo must be provided before any production-facing build.
 - **Production catalogue data:** intentionally empty. Categories/products are added later through the admin dashboard — nothing is hardcoded or invented.
 - **Domain:** no custom domain was purchased (owner decision); the site runs on the free Netlify and Render subdomains above.
 
