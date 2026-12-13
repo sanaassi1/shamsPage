@@ -87,4 +87,22 @@ describe('ImageCarousel', () => {
     component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     expect(component.currentIndex()).toBe(0);
   });
+
+  it('mirrors ArrowLeft/ArrowRight in right-to-left (Arabic) layout', async () => {
+    document.documentElement.dir = 'rtl';
+    try {
+      fixture.componentRef.setInput('images', ['a.jpg', 'b.jpg']);
+      fixture.componentRef.setInput('altText', 'Product');
+      await fixture.whenStable();
+
+      const component = fixture.componentInstance;
+      component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      expect(component.currentIndex()).toBe(1);
+
+      component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      expect(component.currentIndex()).toBe(0);
+    } finally {
+      document.documentElement.dir = '';
+    }
+  });
 });

@@ -18,6 +18,10 @@
 }
 
 .image-carousel__track {
+  // A flex item defaults to min-width: auto (its content's width), which let
+  // the track grow to the images' natural width and overflow the page.
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -31,6 +35,8 @@
 
 .image-carousel__slide {
   flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
   scroll-snap-align: start;
   max-height: 32rem;
   object-fit: contain;
@@ -47,6 +53,11 @@
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
+
+  // The ‹ › glyphs point the reading direction; flip them for Arabic.
+  :host-context([dir='rtl']) & {
+    transform: scaleX(-1);
+  }
 
   &:disabled {
     opacity: 0.4;

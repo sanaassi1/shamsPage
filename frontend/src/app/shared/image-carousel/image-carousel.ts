@@ -78,12 +78,16 @@ export class ImageCarousel implements AfterViewInit, OnDestroy {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      this.previous();
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return;
+    }
+    event.preventDefault();
+    // In right-to-left (Arabic) layout the next slide sits to the left.
+    const towardsNext = (event.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl');
+    if (towardsNext) {
       this.next();
+    } else {
+      this.previous();
     }
   }
 }

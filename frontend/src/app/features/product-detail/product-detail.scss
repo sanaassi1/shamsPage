@@ -23,15 +23,19 @@
   gap: var(--space-5);
 
   @media (min-width: 768px) {
-    grid-template-columns: 3fr 2fr;
+    // minmax(0, …) lets each column shrink below its content's natural width
+    // (plain fr columns grow to fit wide images and push the page sideways).
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
 
 .product-detail__info h1 {
   margin-block-start: 0;
+  overflow-wrap: anywhere;
 }
 
 .product-detail__info p {
+  overflow-wrap: anywhere;
   color: var(--color-muted);
   line-height: 1.7;
 }
